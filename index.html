@@ -25,7 +25,7 @@
 .shadow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 6px}.shadow-metric{background:white;border:1px solid #dde7dc;padding:10px;border-radius:6px;display:flex;flex-direction:column;gap:4px;min-width:0}.shadow-metric span{font-weight:650;font-size:12px;color:#47624e}.shadow-metric strong{font-size:21px;color:#245e39;letter-spacing:-.5px}.shadow-metric small,.shadow-note{font-size:11px;color:#697b70;line-height:1.45}.shadow-note{margin:7px 0 10px}.shadow-chart-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:#405a48;margin-top:12px}.shadow-chart-header strong{margin-right:auto}.ref-key{color:#ba183a}.rec-key{color:#187eaf}.shadow-chart{width:100%;height:178px;display:block;background:white;border:1px solid #dce5db;border-radius:6px;margin:6px 0}.shadow-warning{font-size:12px;color:#93611e;background:#fff5e9;border:1px solid #edddc3;border-radius:5px;padding:8px;line-height:1.45}
 .shadow-results h4{font-size:13px;color:#30483a;margin:13px 0 0}.shadow-word-list{display:grid;gap:5px;max-height:385px;overflow:auto;padding:1px 4px 1px 0}.shadow-word{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid #dfe8de;background:white;border-radius:6px;padding:8px 9px}.shadow-word-info{min-width:0;flex:1}.shadow-word-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px}.word-ipa{font-family:Georgia,serif;color:#a32745;font-size:13px}.shadow-word p{font-size:11px;line-height:1.45;color:#5e7364;margin:4px 0 0}.shadow-word-controls{display:flex;align-items:center;gap:4px;flex:none;flex-wrap:wrap}.shadow-word-controls .outline{font-size:11px;padding:5px 7px}.shadow-pill{font-size:11px;color:#337b4c;font-weight:700;padding:4px 5px;border-radius:4px;background:#edf5ea}.shadow-pill.needs-review{color:#a76226;background:#fff1de}.event-change{grid-column:2;font-family:Georgia,'Times New Roman',serif;color:#a3213e;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;margin:2px 0}.connected-head{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px}.connected-head h3{margin:0}.connected-head .outline{font-size:11px;padding:5px 7px}.analysis-grid.connected-hidden{grid-template-columns:minmax(0,1fr)}.analysis-grid.connected-hidden .detail-area{border-left:0;border-top:1px solid #e6eae4;padding-top:9px;padding-bottom:9px}.connected-content[hidden]{display:none}.audio-tools .nav-small{padding:6px 9px}
 @media(max-width:600px){.shadow-area{padding:12px 11px}.shadow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.shadow-word{align-items:flex-start}.shadow-word-controls{max-width:100px;justify-content:flex-end}.shadow-chart{height:165px}.shadow-review{flex-wrap:wrap}.shadow-review audio{width:100%;flex:auto}.shadow-state{max-width:40%}}
-</style></head>
+.shadow-guide-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 5px}.shadow-guide-header h4{margin:0}.shadow-guide-header .outline{font-size:11px;padding:5px 9px}.shadow-guide-content[hidden]{display:none}.shadow-word-controls button[aria-pressed=true]{background:#e2f0df;color:#277f45;border-color:#a8c7a6}</style></head>
 <body>
 <header class="top"><div class="top-inner"><div><h1>Youpass Collect Listening Part 2</h1><p>68 câu · British English · Bấm vào câu để nghe và xem phân tích</p></div><button class="outline" id="legendBtn">Ký hiệu phát âm <span class="info">?</span></button></div></header>
 <main class="main">
@@ -164,10 +164,35 @@ function makeShadow(r){
  const clear=button('outline','Xóa bản ghi',()=>reset());clear.disabled=true;actions.append(recBtn,upload,clear);sec.append(actions);
  const result=el('div','shadow-results');sec.append(result);
  let recorder=null,stream=null,timer=null,started=0,epoch=0,disposed=false,recUrl=null,review=null,stopAt=null,ctx=null,resize=null,pending=false;
+ let modelNode=null,modelButton=null,modelTicket=0,referenceBuffer=null;
+ function stopModel(){
+  modelTicket++;if(modelNode){try{modelNode.stop();}catch{}try{modelNode.disconnect();}catch{}modelNode=null;}
+  if(modelButton){modelButton.textContent='Mẫu';modelButton.setAttribute('aria-pressed','false');modelButton=null;}
+ }
+ async function playModel(m,btn){
+  if(modelButton===btn){stopModel();return;}stopModel();const ticket=modelTicket;
+  if(!ctx||!referenceBuffer||disposed)return;
+  player.pause();if(review)review.pause();activeSource?.pause();stopAt=null;
+  const start=Math.max(0,Math.min(referenceBuffer.duration,m.refStart));
+  const end=Math.max(start,Math.min(referenceBuffer.duration,m.refEnd));
+  if(end-start<.01){state.textContent='Mốc từ của mẫu không hợp lệ.';return;}
+  try{
+   if(ctx.state!=='running')await ctx.resume();
+   if(disposed||ticket!==modelTicket)return;
+   const node=ctx.createBufferSource();modelNode=node;modelButton=btn;
+   node.buffer=referenceBuffer;node.connect(ctx.destination);
+   btn.textContent='■ Mẫu';btn.setAttribute('aria-pressed','true');
+   node.onended=()=>{if(modelNode===node){modelNode=null;modelButton=null;btn.textContent='Mẫu';btn.setAttribute('aria-pressed','false');}try{node.disconnect();}catch{}};
+   // Web Audio schedules sample-accurate playback for just the aligned word.
+   node.start(0,start,end-start);
+  }catch(e){if(ticket===modelTicket){stopModel();state.textContent='Không phát được đoạn mẫu. Hãy thử lại.';}}
+ }
+ // Pause the isolated reference clip whenever the full audio is started.
+ player.addEventListener('play',stopModel);
  const cleanupStream=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
- const dropReview=()=>{if(review)review.pause();review=null;stopAt=null;if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null;}if(resize){resize.disconnect();resize=null;}};
+ const dropReview=()=>{stopModel();referenceBuffer=null;if(review)review.pause();review=null;stopAt=null;if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null;}if(resize){resize.disconnect();resize=null;}};
  function reset(){epoch++;clearInterval(timer);if(recorder&&recorder.state!=='inactive'){recorder.onstop=null;recorder.stop();}recorder=null;cleanupStream();dropReview();pending=false;recBtn.disabled=false;recBtn.textContent='● Ghi âm';recBtn.classList.remove('recording');file.disabled=false;file.value='';clear.disabled=true;result.replaceChildren();state.textContent='Sẵn sàng';}
- shadowCleanup=()=>{disposed=true;reset();if(ctx){ctx.close().catch(()=>{});ctx=null;}};
+ shadowCleanup=()=>{disposed=true;reset();player.removeEventListener('play',stopModel);if(ctx){ctx.close().catch(()=>{});ctx=null;}};
  async function record(){
   if(pending){return;}if(recorder&&recorder.state==='recording'){recorder.stop();return;}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){state.textContent='Trình duyệt không hỗ trợ ghi âm. Hãy tải tệp audio.';return;}
@@ -187,7 +212,7 @@ function makeShadow(r){
   if(!blob?.size){state.textContent='Bản ghi trống. Hãy thử lại.';return;}
   if(blob.size>20*1024*1024){state.textContent='Tệp quá lớn (tối đa 20 MB).';return;}
   recUrl=URL.createObjectURL(blob);review=el('audio','shadow-player');review.controls=true;review.preload='metadata';review.src=recUrl;
-  review.addEventListener('play',()=>{player.pause();activeSource?.pause();});review.addEventListener('timeupdate',()=>{if(review&&stopAt!==null&&review.currentTime>=stopAt){review.pause();stopAt=null;}});
+  review.addEventListener('play',()=>{stopModel();player.pause();activeSource?.pause();});review.addEventListener('timeupdate',()=>{if(review&&stopAt!==null&&review.currentTime>=stopAt){review.pause();stopAt=null;}});
   const playerRow=el('div','shadow-review');playerRow.append(el('span','','Bản ghi của bạn'),review);result.append(playerRow);
   state.textContent='Đang phân tích…';
   try{
@@ -203,7 +228,7 @@ function makeShadow(r){
    const ref=ShadowEngine.features(getMono(refBuf),refBuf.sampleRate,isCustom?a:0,isCustom?b:refBuf.duration),rec=ShadowEngine.features(getMono(recBuf),recBuf.sampleRate);
    const times=wordTimes(r).map(([s,e])=>isCustom?[s,e]:[s-r.start,e-r.start]);
    const data=ShadowEngine.compare(ref,rec,times,r.words);if(disposed||ticket!==epoch)return;
-   showResults(data);state.textContent='Đã đối chiếu';
+   referenceBuffer=refBuf;showResults(data);state.textContent='Đã đối chiếu';
   }catch(e){if(disposed||ticket!==epoch)return;state.textContent=e.message||'Không phân tích được audio.';result.append(el('p','shadow-warning','Hãy ghi cả câu ở nơi yên tĩnh, hoặc thử tải tệp MP3/WAV khác.'));}
  }
  function showResults(data){
@@ -216,7 +241,12 @@ function makeShadow(r){
   const draw=()=>drawShadowChart(canvas,data,r);if(typeof ResizeObserver!=='undefined'){resize=new ResizeObserver(draw);resize.observe(canvas);}draw();
   if(data.pitchScore==null)result.append(el('p','shadow-warning','Không đủ đoạn giọng hữu thanh để so sánh ngữ điệu. Hãy ghi lại rõ hơn.'));
   if(data.ratio<.55||data.ratio>1.9||data.match!=null&&data.match<75)result.append(el('p','shadow-warning','Hai bản ghi có khác biệt lớn về độ dài hoặc âm học. Căn theo từ có thể sai — hãy đọc đủ câu và thử lại.'));
-  const title=el('h4','','Gợi ý sửa từng từ');result.append(title,el('p','shadow-note','Độ giống âm học giúp tìm đoạn cần nghe lại, không xác định chính xác âm vị bị sai. Các âm bên dưới là mục tiêu luyện tập, không phải lỗi đã được nhận dạng.'));
+  const guideHead=el('div','shadow-guide-header'),title=el('h4','','Gợi ý sửa từng từ'),guide=el('div','shadow-guide-content');
+  let guideVisible=load('youpass-word-guide-visible',true);
+  const toggleGuide=button('outline',guideVisible?'Ẩn gợi ý':'Hiện gợi ý',()=>{guideVisible=!guideVisible;store('youpass-word-guide-visible',guideVisible);guide.hidden=!guideVisible;toggleGuide.textContent=guideVisible?'Ẩn gợi ý':'Hiện gợi ý';toggleGuide.setAttribute('aria-expanded',String(guideVisible));if(!guideVisible){stopModel();if(review&&stopAt!==null){review.pause();stopAt=null;}}});
+  toggleGuide.setAttribute('aria-expanded',String(guideVisible));toggleGuide.setAttribute('aria-controls','shadow-guide-'+r.id);guide.id='shadow-guide-'+r.id;guide.hidden=!guideVisible;
+  guideHead.append(title,toggleGuide);result.append(guideHead,guide);
+  guide.append(el('p','shadow-note','Độ giống âm học giúp tìm đoạn cần nghe lại, không xác định chính xác âm vị bị sai. Các âm bên dưới là mục tiêu luyện tập, không phải lỗi đã được nhận dạng.'));
   const table=el('div','shadow-word-list');
   data.metrics.forEach((m,i)=>{
    const w=r.words[i],row=el('div','shadow-word'),info=el('div','shadow-word-info'),head=el('div','shadow-word-title');head.append(el('strong','',w.t),el('span','word-ipa',w.displayIPA||w.ipa));
@@ -235,9 +265,10 @@ function makeShadow(r){
    if(targets.length)hints.push('Mục tiêu: '+targets.join(' · '));
    info.append(head,el('p','',hints.join(' ')));
    const controls=el('div','shadow-word-controls'),pill=el('span','shadow-pill'+(reliable&&m.match<65?' needs-review':''),reliable?m.match+'%':'—');
-   const model=button('outline','Mẫu',()=>{review?.pause();seekAbs(wordTimes(r)[i][0]);playCurrent();}),mine=button('outline','Tôi',()=>{if(!review||!m.available)return;player.pause();stopAt=m.recEnd+.035;review.currentTime=Math.max(0,m.recStart-.035);review.play().catch(()=>{});});
+   const model=button('outline','Mẫu',()=>playModel(m,model)),mine=button('outline','Tôi',()=>{if(!review||!m.available)return;stopModel();player.pause();stopAt=m.recEnd+.035;review.currentTime=Math.max(0,m.recStart-.035);review.play().catch(()=>{});});
+   model.setAttribute('aria-pressed','false');model.title='Nghe riêng từ '+w.t+' trong audio gốc';mine.title='Nghe riêng từ '+w.t+' trong bản ghi';
    mine.disabled=!m.available;controls.append(pill,model,mine);row.append(info,controls);table.append(row);
-  });result.append(table);
+  });guide.append(table);
  }
  return sec;
 }
@@ -300,7 +331,7 @@ function makePanel(r){
  let actions=el('div','head-actions');const adj=button('text-button','Căn audio',()=>{const p=$('adjust');if(p){p.remove();if(activeSource){activeSource.pause();activeSource=null};}else{player.pause();box.insertBefore(makeAdjust(r),box.querySelector('.analysis-grid'));}});actions.append(adj,button('close','×',()=>closePanel()));header.append(meta,actions);box.append(header);
  const ab=el('section','audio-box'),am=el('div','audio-main'),play=button('play-big','▶',()=>player.paused?playCurrent():player.pause());play.id='playButton';play.setAttribute('aria-label','Phát câu');
  let body=el('div','audio-body'),lab=el('div','audio-label'),status=el('span','','Audio gốc');status.id='status';lab.append(el('b','','Nghe & shadowing'),status);let wav=el('div','wave-wrap'),wave=createCanvas('wave',37),seek=el('input');seek.type='range';seek.min='0';seek.max='1000';seek.value='0';seek.id='seek';seek.setAttribute('aria-label','Tua đoạn audio');seek.oninput=()=>{seekAbs(bounds(r)[0]+Number(seek.value)/1000*currentLength());syncUI(true);};wav.append(wave,seek);let times=el('div','time-caption');const elapsed=el('span','','0.00s');elapsed.id='elapsed';times.append(elapsed,el('span','',(b-a).toFixed(2)+'s'));body.append(lab,wav,times);am.append(play,body);
- const tools=el('div','audio-tools'),speeds=el('div','speed-set');[.65,.8,1].forEach(v=>{let bt=button(v===rate?'on':'',v+'×',()=>{rate=v;player.playbackRate=rate;[...speeds.children].forEach(x=>x.classList.toggle('on',x===bt))});speeds.append(bt)});const rep=button('tool'+(repeat?' on':''),'⟳ Lặp câu',()=>{repeat=!repeat;rep.classList.toggle('on',repeat);rep.setAttribute('aria-pressed',String(repeat));});rep.setAttribute('aria-pressed',String(repeat));const rest=button('tool','↺ Nghe lại',()=>{seekAbs(bounds(r)[0]);playCurrent();});const dl=el('a','tool tool-download','↓ MP3');dl.href=audioURL(r.id);dl.download='Youpass-part2-cau-'+String(r.id).padStart(2,'0')+'.mp3';dl.title='Tải audio cắt sẵn';const prev=button('nav-small','‹ Câu trước',()=>jump(r.id-1)),next=button('nav-small','Câu tiếp ›',()=>jump(r.id+1));prev.disabled=r.id===1;next.disabled=r.id===LESSON.length;tools.append(speeds,rep,rest,prev,next,dl);ab.append(am,tools);box.append(ab,makeShadow(r));
+ const tools=el('div','audio-tools'),speeds=el('div','speed-set');[.65,.8,1].forEach(v=>{let bt=button(v===rate?'on':'',v+'×',()=>{rate=v;player.playbackRate=rate;[...speeds.children].forEach(x=>x.classList.toggle('on',x===bt))});speeds.append(bt)});const rep=button('tool'+(repeat?' on':''),'⟳ Lặp câu',()=>{repeat=!repeat;rep.classList.toggle('on',repeat);rep.setAttribute('aria-pressed',String(repeat));});rep.setAttribute('aria-pressed',String(repeat));const rest=button('tool','↺ Nghe lại',()=>{seekAbs(bounds(r)[0]);playCurrent();});const dl=el('a','tool tool-download','↓ MP3');dl.href=audioURL(r.id);dl.download='Youpass-part2-cau-'+String(r.id).padStart(2,'0')+'.mp3';dl.title='Tải audio cắt sẵn';const prev=button('nav-small','‹ Câu trước',()=>jump(r.id-1)),next=button('nav-small','Câu tiếp ›',()=>jump(r.id+1));prev.disabled=r.id===1;next.disabled=r.id===LESSON.length;tools.append(speeds,rep,rest,prev,next,dl);ab.append(am,tools);box.append(ab);
  const boardWrap=el('section','annotate-board'),bh=el('div','board-header'),title=el('div');title.append(el('h3','','Pronunciation & intonation'),el('p','','IPA Anh–Anh · Bấm từ để nghe từ đó trong câu'));const marks=button('outline',marked?'Ẩn ký hiệu':'Hiện ký hiệu',()=>{marked=!marked;board.classList.toggle('hide',!marked);marks.textContent=marked?'Ẩn ký hiệu':'Hiện ký hiệu';});bh.append(title,marks);boardWrap.append(bh);
  const board=el('div','sentence-board'+(!marked?' hide':''));board.id='board';
  r.groups.forEach(gr=>{
@@ -316,7 +347,7 @@ function makePanel(r){
  });boardWrap.append(board);
  const il=el('div','inline-legend');[['↑','Trọng âm'],['‿','Nối âm'],['/ə/','Dạng yếu'],['[t̚]','Âm cuối không bật'],['(t?)','Có thể lược'],['×','Chữ câm'],['//','Cụm ý']].forEach(([m,t])=>{let span=el('span');span.append(el('b','',m),document.createTextNode(' '+t));il.append(span)});boardWrap.append(il,el('div','disclaimer','IPA Anh–Anh tham khảo; dạng yếu được ghi theo ngữ cảnh. Dấu ? chỉ biến thể có thể xảy ra. Mốc từ căn tự động, có thể lệch nhẹ.'));
  if(r.alignmentSpread>.22)boardWrap.append(el('div','warning','Mốc từ của câu này có độ bất định cao hơn. Hãy dùng “Căn audio” để sửa nếu highlight chưa khớp.'));
- const analysis=el('div','analysis-grid'+(!connectedVisible?' connected-hidden':''));analysis.append(boardWrap,makeDetails(r,analysis));box.append(analysis);return box;
+ const analysis=el('div','analysis-grid'+(!connectedVisible?' connected-hidden':''));analysis.append(boardWrap,makeDetails(r,analysis));box.append(analysis,makeShadow(r));return box;
 }
 const NS='http://www.w3.org/2000/svg';
 function svgEl(t,a){const x=document.createElementNS(NS,t);Object.entries(a).forEach(([k,v])=>x.setAttribute(k,v));return x;}
