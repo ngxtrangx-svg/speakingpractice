@@ -16,6 +16,15 @@
 .detail-area h4{font-size:12px;margin:10px 0 5px}.events-group{gap:5px;margin:4px 0 8px}.event{padding:6px 7px;column-gap:6px}.event .marker{font-size:13px;min-width:24px}.event .example{font-size:12px;overflow-wrap:anywhere}.event .desc{font-size:11px;line-height:1.45;overflow-wrap:anywhere}.event-kind{font-size:10px}
 @media(max-width:820px){.analysis-grid{grid-template-columns:1fr}.analysis-grid .detail-area{border-left:0;border-top:1px solid #e6eae4}.word-text{font-size:22px}}
 @media(max-width:570px){.analysis-grid .annotate-board,.analysis-grid .detail-area{padding:11px}.word-text{font-size:20px}.ipa-text,.ipa-text.weak{font-size:12px}.thought{gap:3px 6px}.board-header .outline{font-size:11px;white-space:nowrap}}
+
+.shadow-area{border-top:1px solid #e3e8e1;background:#fafcf9;padding:14px 19px 16px}
+.shadow-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}.shadow-header h3{font-size:14px;color:#30483a;margin:0 0 4px}.shadow-header p{font-size:12px;color:#697b70;margin:0;line-height:1.45}.shadow-state{font-size:12px;color:#426950;max-width:45%;text-align:right}
+.shadow-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.record-button{background:#277f45;color:white;padding:8px 13px;border:1px solid #277f45;border-radius:6px;font-size:13px;font-weight:650}.record-button.recording{background:#b62344;border-color:#b62344}.record-button:disabled,.shadow-actions button:disabled,.shadow-word-controls button:disabled{opacity:.45;cursor:default}
+.upload-label{display:inline-flex;position:relative;cursor:pointer;font-size:12px;line-height:1.3;padding:8px 10px}.upload-label:focus-within{outline:2px solid #279e54;outline-offset:2px}.upload-label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.shadow-actions .outline{font-size:12px;padding:8px 10px}
+.shadow-results:empty{display:none}.shadow-results{border-top:1px solid #e0e7de;margin-top:12px;padding-top:12px}.shadow-review{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:600;color:#425b49}.shadow-player{height:36px;max-width:100%;flex:1;min-width:0}
+.shadow-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 6px}.shadow-metric{background:white;border:1px solid #dde7dc;padding:10px;border-radius:6px;display:flex;flex-direction:column;gap:4px;min-width:0}.shadow-metric span{font-weight:650;font-size:12px;color:#47624e}.shadow-metric strong{font-size:21px;color:#245e39;letter-spacing:-.5px}.shadow-metric small,.shadow-note{font-size:11px;color:#697b70;line-height:1.45}.shadow-note{margin:7px 0 10px}.shadow-chart-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:12px;color:#405a48;margin-top:12px}.shadow-chart-header strong{margin-right:auto}.ref-key{color:#ba183a}.rec-key{color:#187eaf}.shadow-chart{width:100%;height:178px;display:block;background:white;border:1px solid #dce5db;border-radius:6px;margin:6px 0}.shadow-warning{font-size:12px;color:#93611e;background:#fff5e9;border:1px solid #edddc3;border-radius:5px;padding:8px;line-height:1.45}
+.shadow-results h4{font-size:13px;color:#30483a;margin:13px 0 0}.shadow-word-list{display:grid;gap:5px;max-height:385px;overflow:auto;padding:1px 4px 1px 0}.shadow-word{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid #dfe8de;background:white;border-radius:6px;padding:8px 9px}.shadow-word-info{min-width:0;flex:1}.shadow-word-title{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px}.word-ipa{font-family:Georgia,serif;color:#a32745;font-size:13px}.shadow-word p{font-size:11px;line-height:1.45;color:#5e7364;margin:4px 0 0}.shadow-word-controls{display:flex;align-items:center;gap:4px;flex:none;flex-wrap:wrap}.shadow-word-controls .outline{font-size:11px;padding:5px 7px}.shadow-pill{font-size:11px;color:#337b4c;font-weight:700;padding:4px 5px;border-radius:4px;background:#edf5ea}.shadow-pill.needs-review{color:#a76226;background:#fff1de}.event-change{grid-column:2;font-family:Georgia,'Times New Roman',serif;color:#a3213e;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere;margin:2px 0}.connected-head{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px}.connected-head h3{margin:0}.connected-head .outline{font-size:11px;padding:5px 7px}.analysis-grid.connected-hidden{grid-template-columns:minmax(0,1fr)}.analysis-grid.connected-hidden .detail-area{border-left:0;border-top:1px solid #e6eae4;padding-top:9px;padding-bottom:9px}.connected-content[hidden]{display:none}.audio-tools .nav-small{padding:6px 9px}
+@media(max-width:600px){.shadow-area{padding:12px 11px}.shadow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.shadow-word{align-items:flex-start}.shadow-word-controls{max-width:100px;justify-content:flex-end}.shadow-chart{height:165px}.shadow-review{flex-wrap:wrap}.shadow-review audio{width:100%;flex:auto}.shadow-state{max-width:40%}}
 </style></head>
 <body>
 <header class="top"><div class="top-inner"><div><h1>Youpass Collect Listening Part 2</h1><p>68 câu · British English · Bấm vào câu để nghe và xem phân tích</p></div><button class="outline" id="legendBtn">Ký hiệu phát âm <span class="info">?</span></button></div></header>
@@ -37,9 +46,218 @@
  const pronunciation=[["/aɪm/","/aɪm/"],["/ˈeɪmən/","/ˈeɪmən/"],["/kɪlˈbraɪd/","/kɪlˈbraɪd/"],["/ðə/","/ðə/"],["/pɑːk/","/pɑːk/"],["/ˈmænɪdʒə/","/ˈmænɪdʒə/"],["/ænd/","/ən/"],["/aɪl/","/aɪl/"],["/biː/","/bi/"],["/ˈlʊkɪŋ/","/ˈlʊkɪŋ/"],["/ˈɑːftə/","/ˈɑːftə/"],["/juː/","/jə/"],["/ðɪs/","/ðɪs/"],["/ˈsiːzən/","/ˈsiːzən/"],["/ɪts/","/ɪts/"],["/ə/","/ə/"],["/bɪɡ/","/bɪɡ/"],["/saɪt/","/saɪt/"],["/ðə/","/ðə/"],["/ˈkærəvænz/","/ˈkærəvænz/"],["/ðə/","/ðə/"],["/ˈlɒdʒɪz/","/ˈlɒdʒɪz/"],["/ʌp/","/ʌp/"],["/baɪ/","/baɪ/"],["/ðə/","/ðə/"],["/djuːnz/","/djuːnz/"],["/ðə/","/ðə/"],["/ʃɒp/","/ʃɒp/"],["/ðə/","/ðə/"],["/ˈkæfeɪ/","/ˈkæfeɪ/"],["/ðə/","/ðə/"],["/puːl/","/puːl/"],["/səʊ/","/səʊ/"],["/ðeəz/","/ðəz/"],["/ˈplenti/","/ˈplenti/"],["/ˈɡəʊɪŋ/","/ˈɡəʊɪŋ/"],["/ɒn/","/ɒn/"],["/bɪˈfɔː/","/bɪˈfɔː/"],["/wiː/","/wiː/"],["/wɔːk/","/wɔːk/"],["/raʊnd/","/raʊnd/"],["/aɪl/","/aɪl/"],["/ɡəʊ/","/ɡəʊ/"],["/θruː/","/θruː/"],["/ðə/","/ðə/"],["/sɪks/","/sɪks/"],["/meɪn/","/meɪn/"],["/dʒɒbz/","/dʒɒbz/"],["/juːl/","/jəl/"],["/biː/","/biː/"],["/ˈduːɪŋ/","/ˈduːɪŋ/"],["/ænd/","/ən/"],["/seɪ/","/seɪ/"],["/wɒt/","/wɒt/"],["/iːtʃ/","/iːtʃ/"],["/wʌn/","/wʌn/"],["/ɪnˈvɒlvz/","/ɪnˈvɒlvz/"],["/ðɪs/","/ðɪs/"],["/ˈsʌmə/","/ˈsʌmə/"],["/lets/","/lets/"],["/stɑːt/","/stɑːt/"],["/wɪð/","/wɪð/"],["/rɪˈsepʃən/","/rɪˈsepʃən/"],["/bɪˈkɒz/","/bɪˈkɒz/"],["/ðæts/","/ðæts/"],["/weə/","/weə/"],["/ɡests/","/ɡests/"],["/miːt/","/miːt/"],["/juː/","/jə/"],["/fɜːst/","/fɜːst/"],["/ˈpiːpəl/","/ˈpiːpəl/"],["/ˈɔːlweɪz/","/ˈɔːlweɪz/"],["/ɑːsk/","/ɑːsk/"],["/ˈweðə/","/ˈweðə/"],["/ðeəz/","/ðeəz/"],["/ə/","/ə/"],["/ˈjuːnɪfɔːm/","/ˈjuːnɪfɔːm/"],["/fɔː/","/fə/"],["/ðə/","/ðə/"],["/desk/","/desk/"],["/ðeə/","/ðə/"],["/ˈɪzənt/","/ˈɪzənt/"],["/ə/","/ə/"],["/neɪm/","/neɪm/"],["/bædʒ/","/bædʒ/"],["/ænd/","/ən/"],["/smɑːt/","/smɑːt/"],["/kləʊðz/","/kləʊðz/"],["/ðæts/","/ðæts/"],["/ɔːl/","/ɔːl/"],["/wɒt/","/wɒt/"],["/aɪ/","/aɪ/"],["/duː/","/duː/"],["/ɪnˈsɪst/","/ɪnˈsɪst/"],["/ɒn/","/ɒn/"],["/ɪz/","/ɪz/"],["/ðæt/","/ðət/"],["/ˈnəʊbədi/","/ˈnəʊbədi/"],["/wɜːks/","/wɜːks/"],["/ðə/","/ðə/"],["/desk/","/desk/"],["/əˈləʊn/","/əˈləʊn/"],["/ðeə/","/ðeə/"],["/ɑː/","/ə/"],["/ˈɔːlweɪz/","/ˈɔːlweɪz/"],["/tuː/","/tuː/"],["/ɒv/","/əv/"],["/juː/","/jə/"],["/ɒn/","/ɒn/"],["/æt/","/ət/"],["/ˈeni/","/ˈeni/"],["/wʌn/","/wʌn/"],["/taɪm/","/taɪm/"],["/wʌn/","/wʌn/"],["/ˈdiːlɪŋ/","/ˈdiːlɪŋ/"],["/wɪð/","/wɪð/"],["/əˈraɪvəlz/","/əˈraɪvəlz/"],["/ænd/","/ən/"],["/wʌn/","/wʌn/"],["/ˈɑːnsərɪŋ/","/ˈɑːnsərɪŋ/"],["/ðə/","/ðə/"],["/fəʊn/","/fəʊn/"],["/nekst/","/nekst/"],["/ðə/","/ðə/"],["/ʃɒp/","/ʃɒp/"],["/ɪts/","/ɪts/"],["/smɔːl/","/smɔːl/"],["/bred/","/bred/"],["/mɪlk/","/mɪlk/"],["/ˈnjuːzˌpeɪpəz/","/ˈnjuːzˌpeɪpəz/"],["/ˈbʌkɪts/","/ˈbʌkɪts/"],["/ænd/","/ən/"],["/speɪdz/","/speɪdz/"],["/ˈevriθɪŋ/","/ˈevriθɪŋ/"],["/ɡəʊz/","/ɡəʊz/"],["/θruː/","/θruː/"],["/ðə/","/ðə/"],["/kɑːd/","/kɑːd/"],["/məˈʃiːn/","/məˈʃiːn/"],["/wiː/","/wiː/"],["/went/","/went/"],["/kɑːd/","/kɑːd/"],["/ˈəʊnli/","/ˈəʊnli/"],["/ˈəʊvə/","/ˈəʊvə/"],["/ðə/","/ðə/"],["/ˈwɪntə/","/ˈwɪntə/"],["/səʊ/","/səʊ/"],["/juː/","/jə/"],["/wəʊnt/","/wəʊnt/"],["/biː/","/bi/"],["/ˈkaʊntɪŋ/","/ˈkaʊntɪŋ/"],["/kɔɪnz/","/kɔɪnz/"],["/ɔː/","/ə/"],["/ˈɡɪvɪŋ/","/ˈɡɪvɪŋ/"],["/tʃeɪndʒ/","/tʃeɪndʒ/"],["/wɒt/","/wɒt/"],["/ðə/","/ðə/"],["/ʃɒp/","/ʃɒp/"],["/dʌz/","/dʌz/"],["/miːn/","/miːn/"],["/ɪz/","/ɪz/"],["/ˈbiːɪŋ/","/ˈbiːɪŋ/"],["/hɪə/","/hɪə/"],["/bɪˈfɔː/","/bɪˈfɔː/"],["/ˈeniwʌn/","/ˈeniwʌn/"],["/els/","/els/"],["/ðə/","/ðə/"],["/bred/","/bred/"],["/əˈraɪvz/","/əˈraɪvz/"],["/æt/","/ət/"],["/hɑːf/","/hɑːf/"],["/pɑːst/","/pɑːst/"],["/sɪks/","/sɪks/"],["/ænd/","/ən/"],["/ðə/","/ðə/"],["/ˈnjuːzˌpeɪpəz/","/ˈnjuːzˌpeɪpəz/"],["/suːn/","/suːn/"],["/ˈɑːftə/","/ˈɑːftə/"],["/waɪl/","/waɪl/"],["/ðə/","/ðə/"],["/rest/","/rest/"],["/ɒv/","/əv/"],["/ðə/","/ðə/"],["/pɑːk/","/pɑːk/"],["/ɪz/","/ɪz/"],["/stɪl/","/stɪl/"],["/ˈkwaɪət/","/ˈkwaɪət/"],["/ðen/","/ðen/"],["/ðə/","/ðə/"],["/ˈkæfeɪ/","/ˈkæfeɪ/"],["/ənˈtɪl/","/ənˈtɪl/"],["/naʊ/","/naʊ/"],["/ɪt/","/ɪt/"],["/hæz/","/əz/"],["/ˈəʊnli/","/ˈəʊnli/"],["/ˈevə/","/ˈevə/"],["/ˈəʊpənd/","/ˈəʊpənd/"],["/æt/","/ət/"],["/ˈlʌntʃtaɪm/","/ˈlʌntʃtaɪm/"],["/wɪtʃ/","/wɪtʃ/"],["/ɡests/","/ɡests/"],["/faʊnd/","/faʊnd/"],["/əˈnɔɪɪŋ/","/əˈnɔɪɪŋ/"],["/frɒm/","/frəm/"],["/ðɪs/","/ðɪs/"],["/ˈsiːzən/","/ˈsiːzən/"],["/ɪt/","/ɪt/"],["/dʌz/","/dʌz/"],["/ˈbrekfəst/","/ˈbrekfəst/"],["/æz/","/əz/"],["/wel/","/wel/"],["/ænd/","/ən/"],["/steɪz/","/steɪz/"],["/ˈəʊpən/","/ˈəʊpən/"],["/θruː/","/θruː/"],["/ðə/","/ði/"],["/ˌɑːftəˈnuːn/","/ˌɑːftəˈnuːn/"],["/fɔː/","/fə/"],["/tiː/","/tiː/"],["/ænd/","/ən/"],["/keɪk/","/keɪk/"],["/səʊ/","/səʊ/"],["/ðə/","/ði/"],["/ˈaʊəz/","/ˈaʊəz/"],["/hæv/","/əv/"],["/tʃeɪndʒd/","/tʃeɪndʒd/"],["/ə/","/ə/"],["/lɒt/","/lɒt/"],["/ɪt/","/ɪt/"],["/stɪl/","/stɪl/"],["/ˈkləʊzɪz/","/ˈkləʊzɪz/"],["/æt/","/ət/"],["/faɪv/","/faɪv/"],["/ðəʊ/","/ðəʊ/"],["/ðeəz/","/ðəz/"],["/nəʊ/","/nəʊ/"],["/ˈiːvnɪŋ/","/ˈiːvnɪŋ/"],["/ˈsɜːvɪs/","/ˈsɜːvɪs/"],["/ˈiːvnɪŋ/","/ˈiːvnɪŋ/"],["/miːlz/","/miːlz/"],["/ɑː/","/ə/"],["/ðə/","/ðə/"],["/ˈbɑːbɪkjuːz/","/ˈbɑːbɪkjuːz/"],["/ænd/","/ən/"],["/ðə/","/ði/"],["/ˌentəˈteɪnmənt/","/ˌentəˈteɪnmənt/"],["/tiːm/","/tiːm/"],["/rʌn/","/rʌn/"],["/ðəʊz/","/ðəʊz/"],["/naʊ/","/naʊ/"],["/ðə/","/ðə/"],["/puːl/","/puːl/"],["/ɪts/","/ɪts/"],["/ˌaʊtˈdɔːz/","/ˌaʊtˈdɔːz/"],["/ænd/","/ən/"],["/ɪt/","/ɪt/"],["/ˈɪzənt/","/ˈɪzənt/"],["/ˈhiːtɪd/","/ˈhiːtɪd/"],["/səʊ/","/səʊ/"],["/ɪt/","/ɪt/"],["/ˈəʊpənz/","/ˈəʊpənz/"],["/wen/","/wen/"],["/ðə/","/ðə/"],["/skuːl/","/skuːl/"],["/tɜːm/","/tɜːm/"],["/endz/","/endz/"],["/ɪn/","/ɪn/"],["/dʒʊˈlaɪ/","/dʒʊˈlaɪ/"],["/ænd/","/ən/"],["/wiː/","/wiː/"],["/kləʊz/","/kləʊz/"],["/ɪt/","/ɪt/"],["/əˈɡen/","/əˈɡen/"],["/æt/","/ət/"],["/ðə/","/ðə/"],["/stɑːt/","/stɑːt/"],["/ɒv/","/əv/"],["/sepˈtembə/","/sepˈtembə/"],["/ˌaʊtˈsaɪd/","/ˌaʊtˈsaɪd/"],["/ðəʊz/","/ðəʊz/"],["/wiːks/","/wiːks/"],["/ðeəz/","/ðəz/"],["/ˈnʌθɪŋ/","/ˈnʌθɪŋ/"],["/tuː/","/tə/"],["/duː/","/duː/"],["/ðeə/","/ðeə/"],["/ðeəz/","/ðəz/"],["/nəʊ/","/nəʊ/"],["/ˈtreɪnɪŋ/","/ˈtreɪnɪŋ/"],["/ˈniːdɪd/","/ˈniːdɪd/"],["/fɔː/","/fə/"],["/ðɪs/","/ðɪs/"],["/wʌn/","/wʌn/"],["/ðə/","/ðə/"],["/ˈlaɪfɡɑːdz/","/ˈlaɪfɡɑːdz/"],["/ɑː/","/ə/"],["/ɪmˈplɔɪd/","/ɪmˈplɔɪd/"],["/ˈsepərətli/","/ˈsepərətli/"],["/jɔː/","/jə/"],["/dʒɒb/","/dʒɒb/"],["/ɪz/","/ɪz/"],["/ɒn/","/ɒn/"],["/ðə/","/ðə/"],["/ˈpuːlsaɪd/","/ˈpuːlsaɪd/"],["/ˈrɪstbændz/","/ˈrɪstbændz/"],["/ˈtaʊəlz/","/ˈtaʊəlz/"],["/ænd/","/ən/"],["/ˈkiːpɪŋ/","/ˈkiːpɪŋ/"],["/ðə/","/ðə/"],["/ˈlaʊndʒəz/","/ˈlaʊndʒəz/"],["/ˈtaɪdi/","/ˈtaɪdi/"],["/ðə/","/ðə/"],["/ˈtʃɪldrənz/","/ˈtʃɪldrənz/"],["/klʌb/","/klʌb/"],["/ɪz/","/ɪz/"],["/ɪn/","/ɪn/"],["/ðə/","/ðə/"],["/klʌb/","/klʌb/"],["/ruːm/","/ruːm/"],["/bɪˈhaɪnd/","/bɪˈhaɪnd/"],["/rɪˈsepʃən/","/rɪˈsepʃən/"],["/ˈnesə/","/ˈnesə/"],["/rʌnz/","/rʌnz/"],["/ɪt/","/ɪt/"],["/səʊ/","/səʊ/"],["/ˈeni/","/ˈeni/"],["/ˈkwestʃənz/","/ˈkwestʃənz/"],["/ɡəʊ/","/ɡəʊ/"],["/tuː/","/tə/"],["/hɜː/","/hɜː/"],["/ðɪs/","/ðɪs/"],["/ɪz/","/ɪz/"],["/ðə/","/ðə/"],["/wʌn/","/wʌn/"],["/dʒɒb/","/dʒɒb/"],["/weə/","/weə/"],["/juː/","/jə/"],["/hæv/","/əv/"],["/nəʊ/","/nəʊ/"],["/tʃɔɪs/","/tʃɔɪs/"],["/əˈbaʊt/","/əˈbaʊt/"],["/kləʊðz/","/kləʊðz/"],["/ɪts/","/ɪts/"],["/ðə/","/ðə/"],["/ˈjeləʊ/","/ˈjeləʊ/"],["/ˈtiː ʃɜːt/","/ˈtiː ʃɜːt/"],["/ænd/","/ən/"],["/ðə/","/ðə/"],["/kæp/","/kæp/"],["/ˈevri/","/ˈevri/"],["/deɪ/","/deɪ/"],["/səʊ/","/səʊ/"],["/ðæt/","/ðət/"],["/ˈpeərənts/","/ˈpeərənts/"],["/ænd/","/ən/"],["/ˈtʃɪldrən/","/ˈtʃɪldrən/"],["/kæn/","/kən/"],["/spɒt/","/spɒt/"],["/juː/","/jə/"],["/æt/","/ət/"],["/wʌns/","/wʌns/"],["/juː/","/jə/"],["/wəʊnt/","/wəʊnt/"],["/biː/","/bi/"],["/ˈrʌnɪŋ/","/ˈrʌnɪŋ/"],["/ðə/","/ðə/"],["/ˈtʃɪldrənz/","/ˈtʃɪldrənz/"],["/ˈdɪskəʊ/","/ˈdɪskəʊ/"],["/ðæts/","/ðæts/"],["/ən/","/ən/"],["/ˈiːvnɪŋ/","/ˈiːvnɪŋ/"],["/θɪŋ/","/θɪŋ/"],["/ænd/","/ən/"],["/ðə/","/ði/"],["/ˌentəˈteɪnmənt/","/ˌentəˈteɪnmənt/"],["/tiːm/","/tiːm/"],["/teɪk/","/teɪk/"],["/ɪt/","/ɪt/"],["/ɒn/","/ɒn/"],["/ænd/","/ən/"],["/ˈfaɪnəli/","/ˈfaɪnəli/"],["/baɪk/","/baɪk/"],["/haɪə/","/haɪə/"],["/frɒm/","/frəm/"],["/ðə/","/ðə/"],["/hʌt/","/hʌt/"],["/baɪ/","/baɪ/"],["/ðə/","/ðə/"],["/biːtʃ/","/biːtʃ/"],["/pɑːθ/","/pɑːθ/"],["/ɪts/","/ɪts/"],["/ˌaʊtˈdɔːz/","/ˌaʊtˈdɔːz/"],["/bʌt/","/bət/"],["/ɪt/","/ɪt/"],["/ˈɪzənt/","/ˈɪzənt/"],["/ə/","/ə/"],["/dʒɒb/","/dʒɒb/"],["/fɔː/","/fə/"],["/ɔːl/","/ɔːl/"],["/ˈweðəz/","/ˈweðəz/"],["/wen/","/wen/"],["/ɪt/","/ɪt/"],["/reɪnz/","/reɪnz/"],["/ˈnəʊbədi/","/ˈnəʊbədi/"],["/wɒnts/","/wɒnts/"],["/ə/","/ə/"],["/baɪk/","/baɪk/"],["/ænd/","/ən/"],["/ðə/","/ðə/"],["/hʌt/","/hʌt/"],["/dʒʌst/","/dʒʌst/"],["/ʃʌts/","/ʃʌts/"],["/ðə/","/ðə/"],["/meɪn/","/meɪn/"],["/θɪŋ/","/θɪŋ/"],["/ðeə/","/ðeə/"],["/ɪz/","/ɪz/"],["/ðə/","/ðə/"],["/dɪˈpɒzɪt/","/dɪˈpɒzɪt/"],["/ɡests/","/ɡests/"],["/liːv/","/liːv/"],["/ˈtwenti paʊndz/","/ˈtwenti paʊndz/"],["/ɪn/","/ɪn/"],["/nəʊts/","/nəʊts/"],["/ɔː/","/ə/"],["/kɔɪnz/","/kɔɪnz/"],["/wɪtʃ/","/wɪtʃ/"],["/juː/","/jə/"],["/kiːp/","/kiːp/"],["/ɪn/","/ɪn/"],["/ðə/","/ðə/"],["/tɪn/","/tɪn/"],["/ˈʌndə/","/ˈʌndə/"],["/ðə/","/ðə/"],["/ˈkaʊntə/","/ˈkaʊntə/"],["/ænd/","/ən/"],["/hænd/","/hænd/"],["/bæk/","/bæk/"],["/wen/","/wen/"],["/ðə/","/ðə/"],["/baɪks/","/baɪks/"],["/kʌm/","/kʌm/"],["/ɪn/","/ɪn/"],["/bɪˈfɔː/","/bɪˈfɔː/"],["/juː/","/jə/"],["/hɪə/","/hɪə/"],["/ðə/","/ðə/"],["/rest/","/rest/"],["/ɒv/","/əv/"],["/ðə/","/ðə/"],["/tɔːk/","/tɔːk/"],["/juː/","/jə/"],["/hæv/","/əv/"],["/sʌm/","/səm/"],["/taɪm/","/taɪm/"],["/tuː/","/tə/"],["/lʊk/","/lʊk/"],["/æt/","/ət/"],["/ˈkwestʃənz/","/ˈkwestʃənz/"],["/ˌsevənˈtiːn/","/ˌsevənˈtiːn/"],["/tuː/","/tə/"],["/ˈtwenti/","/ˈtwenti/"],["/naʊ/","/naʊ/"],["/ˈlɪsən/","/ˈlɪsən/"],["/ænd/","/ən/"],["/ˈɑːnsə/","/ˈɑːnsə/"],["/ˈkwestʃənz/","/ˈkwestʃənz/"],["/ˌsevənˈtiːn/","/ˌsevənˈtiːn/"],["/tuː/","/tə/"],["/ˈtwenti/","/ˈtwenti/"],["/raɪt/","/raɪt/"],["/ðə/","/ði/"],["/ˈəʊpənɪŋ/","/ˈəʊpənɪŋ/"],["/ˌwiːkˈend/","/ˌwiːkˈend/"],["/fɜːst/","/fɜːst/"],["/wɒts/","/wɒts/"],["/ˈdɪfrənt/","/ˈdɪfrənt/"],["/ðɪs/","/ðɪs/"],["/jɪə/","/jɪə/"],["/ðeə/","/ðeə/"],["/wɒz/","/wəz/"],["/tɔːk/","/tɔːk/"],["/ɒv/","/əv/"],["/ˈmuːvɪŋ/","/ˈmuːvɪŋ/"],["/ɪt/","/ɪt/"],["/tuː/","/tə/"],["/meɪ/","/meɪ/"],["/wen/","/wen/"],["/ðə/","/ðə/"],["/ˈweðəz/","/ˈweðəz/"],["/ˈbetə/","/ˈbetə/"],["/bʌt/","/bət/"],["/ðə/","/ðə/"],["/ˈbʊkɪŋz/","/ˈbʊkɪŋz/"],["/wɜː/","/wə/"],["/ɔːlˈredi/","/ɔːlˈredi/"],["/ɪn/","/ɪn/"],["/səʊ/","/səʊ/"],["/ɪt/","/ɪt/"],["/steɪz/","/steɪz/"],["/æt/","/ət/"],["/ˈiːstə/","/ˈiːstə/"],["/æz/","/əz/"],["/ˈjuːʒuəl/","/ˈjuːʒuəl/"],["/ðə/","/ðə/"],["/rɪəl/","/rɪəl/"],["/tʃeɪndʒ/","/tʃeɪndʒ/"],["/ɪz/","/ɪz/"],["/ðæt/","/ðət/"],["/wɪə/","/wɪə/"],["/ˈəʊpənɪŋ/","/ˈəʊpənɪŋ/"],["/ɒn/","/ɒn/"],["/ðə/","/ðə/"],["/ˈfraɪdeɪ/","/ˈfraɪdeɪ/"],["/ˈiːvnɪŋ/","/ˈiːvnɪŋ/"],["/ɪnˈsted/","/ɪnˈsted/"],["/ɒv/","/əv/"],["/ðə/","/ðə/"],["/ˈsætədeɪ/","/ˈsætədeɪ/"],["/ˈmɔːnɪŋ/","/ˈmɔːnɪŋ/"],["/θriː/","/θriː/"],["/deɪz/","/deɪz/"],["/ˈrɑːðə/","/ˈrɑːðə/"],["/ðæn/","/ðən/"],["/tuː/","/tuː/"],["/ðə/","/ðə/"],["/friː/","/friː/"],["/ˌɑːftəˈnuːn/","/ˌɑːftəˈnuːn/"],["/fɔː/","/fə/"],["/ˈpiːpəl/","/ˈpiːpəl/"],["/frɒm/","/frəm/"],["/ðə/","/ðə/"],["/taʊn/","/taʊn/"],["/ɪz/","/ɪz/"],["/ɒn/","/ɒn/"],["/ðə/","/ðə/"],["/ˈsʌndeɪ/","/ˈsʌndeɪ/"],["/seɪm/","/seɪm/"],["/æz/","/əz/"],["/ˈevri/","/ˈevri/"],["/jɪə/","/jɪə/"],["/ˈfraɪdeɪ/","/ˈfraɪdeɪ/"],["/ˌɑːftəˈnuːn/","/ˌɑːftəˈnuːn/"],["/ðen/","/ðen/"],["/biː/","/biː/"],["/hɪə/","/hɪə/"],["/baɪ/","/baɪ/"],["/θriː/","/θriː/"],["/ænd/","/ən/"],["/liːv/","/liːv/"],["/jɔː/","/jə/"],["/kɑːz/","/kɑːz/"],["/ɪn/","/ɪn/"],["/ðə/","/ðə/"],["/fiːld/","/fiːld/"],["/bɪˈhaɪnd/","/bɪˈhaɪnd/"],["/ðə/","/ðə/"],["/ˈlɒdʒɪz/","/ˈlɒdʒɪz/"],["/ðə/","/ðə/"],["/kɑː/","/kɑː/"],["/pɑːk/","/pɑːk/"],["/ɪz/","/ɪz/"],["/kept/","/kept/"],["/fɔː/","/fə/"],["/ɡests/","/ɡests/"],["/ðæt/","/ðət/"],["/deɪ/","/deɪ/"],["/wiː/","/wiː/"],["/kɑːnt/","/kɑːnt/"],["/juːz/","/juːz/"],["/ðə/","/ðə/"],["/ˈkæfeɪ/","/ˈkæfeɪ/"],["/fɔː/","/fə/"],["/ˈaʊə/","/aʊə/"],["/ˈmiːtɪŋ/","/ˈmiːtɪŋ/"],["/bɪˈkɒz/","/bɪˈkɒz/"],["/ˈɪtəl/","/ˈɪtəl/"],["/biː/","/bi/"],["/leɪd/","/leɪd/"],["/aʊt/","/aʊt/"],["/fɔː/","/fə/"],["/ðə/","/ðə/"],["/ˈwelkəm/","/ˈwelkəm/"],["/drɪŋks/","/drɪŋks/"],["/səʊ/","/səʊ/"],["/wiːl/","/wiːl/"],["/ɔːl/","/ɔːl/"],["/ˈɡæðə/","/ˈɡæðə/"],["/æt/","/ət/"],["/ðə/","/ðə/"],["/ˈbæriə/","/ˈbæriə/"],["/æt/","/ət/"],["/ðə/","/ði/"],["/ˈentrəns/","/ˈentrəns/"],["/weə/","/weə/"],["/ðə/","/ðə/"],["/kɑːz/","/kɑːz/"],["/kʌm/","/kʌm/"],["/ɪn/","/ɪn/"],["/ænd/","/ən/"],["/wɔːk/","/wɔːk/"],["/ðə/","/ðə/"],["/həʊl/","/həʊl/"],["/saɪt/","/saɪt/"],["/təˈɡeðə/","/təˈɡeðə/"],["/bɪˈfɔː/","/bɪˈfɔː/"],["/ðə/","/ðə/"],["/fɜːst/","/fɜːst/"],["/ɡests/","/ɡests/"],["/əˈraɪv/","/əˈraɪv/"],["/naʊ/","/naʊ/"],["/wɒt/","/wɒt/"],["/tuː/","/tə/"],["/brɪŋ/","/brɪŋ/"],["/nɒt/","/nɒt/"],["/fuːd/","/fuːd/"],["/ðə/","/ðə/"],["/ˈkæfeɪ/","/ˈkæfeɪ/"],["/ɪz/","/ɪz/"],["/ˈfiːdɪŋ/","/ˈfiːdɪŋ/"],["/ʌs/","/əs/"],["/ɔːl/","/ɔːl/"],["/ˌwiːkˈend/","/ˌwiːkˈend/"],["/səʊ/","/səʊ/"],["/liːv/","/liːv/"],["/ðə/","/ðə/"],["/ˈsænwɪdʒɪz/","/ˈsænwɪdʒɪz/"],["/æt/","/ət/"],["/həʊm/","/həʊm/"],["/ðə/","/ðə/"],["/wʌn/","/wʌn/"],["/θɪŋ/","/θɪŋ/"],["/aɪ/","/aɪ/"],["/niːd/","/niːd/"],["/frɒm/","/frəm/"],["/iːtʃ/","/iːtʃ/"],["/ɒv/","/əv/"],["/juː/","/jə/"],["/ɪz/","/ɪz/"],["/ə/","/ə/"],["/ˈpɑːspɔːt/","/ˈpɑːspɔːt/"],["/saɪz/","/saɪz/"],["/ˈfəʊtəʊ/","/ˈfəʊtəʊ/"],["/bɪˈkɒz/","/bɪˈkɒz/"],["/wɪə/","/wɪə/"],["/ˈprɪntɪŋ/","/ˈprɪntɪŋ/"],["/ðə/","/ðə/"],["/stɑːf/","/stɑːf/"],["/ˈpɑːsɪz/","/ˈpɑːsɪz/"],["/ðæt/","/ðət/"],["/ˈiːvnɪŋ/","/ˈiːvnɪŋ/"],["/jɔː/","/jə/"],["/ˈkɒntrækts/","/ˈkɒntrækts/"],["/wɪl/","/wəl/"],["/biː/","/bi/"],["/ɒn/","/ɒn/"],["/ðə/","/ðə/"],["/ˈteɪbəl/","/ˈteɪbəl/"],["/fɔː/","/fə/"],["/ˈsaɪnɪŋ/","/ˈsaɪnɪŋ/"],["/ðen/","/ðen/"],["/wiːv/","/wiːv/"],["/ɡɒt/","/ɡɒt/"],["/ɔːl/","/ɔːl/"],["/ðə/","/ðə/"],["/ˈpeɪpəwɜːk/","/ˈpeɪpəwɜːk/"],["/hɪə/","/hɪə/"],["/ænd/","/ən/"],["/haʊ/","/haʊ/"],["/dʌz/","/dəz/"],["/ðə/","/ðə/"],["/ˌwiːkˈend/","/ˌwiːkˈend/"],["/end/","/end/"],["/wiː/","/wiː/"],["/juːst/","/juːst/"],["/tuː/","/tə/"],["/ˈfɪnɪʃ/","/ˈfɪnɪʃ/"],["/ðə/","/ðə/"],["/ˈsʌndeɪ/","/ˈsʌndeɪ/"],["/naɪt/","/naɪt/"],["/wɪð/","/wɪð/"],["/ˈfaɪəwɜːks/","/ˈfaɪəwɜːks/"],["/ɒn/","/ɒn/"],["/ðə/","/ðə/"],["/biːtʃ/","/biːtʃ/"],["/bʌt/","/bət/"],["/ðə/","/ðə/"],["/fɑːm/","/fɑːm/"],["/nekst/","/nekst/"],["/dɔː/","/dɔː/"],["/hæz/","/əz/"],["/læmz/","/læmz/"],["/æt/","/ət/"],["/ðæt/","/ðət/"],["/taɪm/","/taɪm/"],["/ɒv/","/əv/"],["/jɪə/","/jɪə/"],["/səʊ/","/səʊ/"],["/wiː/","/wiː/"],["/dəʊnt/","/dəʊnt/"],["/duː/","/duː/"],["/ðæt/","/ðət/"],["/ˈeni/","/ˈeni/"],["/mɔː/","/mɔː/"],["/naʊ/","/naʊ/"],["/wʌns/","/wʌns/"],["/ðə/","/ðə/"],["/ɡests/","/ɡests/"],["/hæv/","/əv/"],["/ɡɒn/","/ɡɒn/"],["/bæk/","/bæk/"],["/tuː/","/tə/"],["/ðeə/","/ðeə/"],["/ˈkærəvænz/","/ˈkærəvænz/"],["/ðə/","/ðə/"],["/ʃef/","/ʃef/"],["/kʊks/","/kʊks/"],["/fɔː/","/fə/"],["/ɔːl/","/ɔːl/"],["/ɒv/","/əv/"],["/juː/","/jə/"],["/ɪn/","/ɪn/"],["/ðə/","/ðə/"],["/ˈkæfeɪ/","/ˈkæfeɪ/"],["/ðə/","/ðə/"],["/ˈprɒpə/","/ˈprɒpə/"],["/stɑːf/","/stɑːf/"],["/ˈpɑːti/","/ˈpɑːti/"],["/wɪð/","/wɪð/"],["/ə/","/ə/"],["/bænd/","/bænd/"],["/ɪn/","/ɪn/"],["/ðə/","/ðə/"],["/hɔːl/","/hɔːl/"],["/kʌmz/","/kʌmz/"],["/ðə/","/ðə/"],["/ˈfɒləʊɪŋ/","/ˈfɒləʊɪŋ/"],["/ˌwiːkˈend/","/ˌwiːkˈend/"],["/raɪt/","/raɪt/"],["/lets/","/lets/"],["/ɡəʊ/","/ɡəʊ/"],["/ænd/","/ən/"],["/hæv/","/əv/"],["/ə/","/ə/"],["/lʊk/","/lʊk/"],["/raʊnd/","/raʊnd/"]];
  let i=0;for(const r of LESSON)for(const w of r.words){[w.ipa,w.displayIPA]=pronunciation[i++];}
  if(i!==pronunciation.length)throw new Error('IPA không khớp dữ liệu');
- 'use strict';
+ /* Local-only acoustic comparison. No speech recognition / external APIs. */
+const ShadowEngine=(()=>{
+ const sr=8000,hop=160,size=512,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+ const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+ const quantile=(a,p)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.round((s.length-1)*p)]};
+ const med=a=>quantile(a,.5);
+ const fft=(re,im)=>{for(let i=1,j=0;i<re.length;i++){let bit=re.length>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}for(let n=2;n<=re.length;n<<=1){let a=-2*Math.PI/n;for(let i=0;i<re.length;i+=n){for(let j=0;j<n/2;j++){let c=Math.cos(a*j),s=Math.sin(a*j),u=i+j,v=u+n/2,x=re[v]*c-im[v]*s,y=re[v]*s+im[v]*c;re[v]=re[u]-x;im[v]=im[u]-y;re[u]+=x;im[u]+=y}}}};
+ const mel=x=>2595*Math.log10(1+x/700),hz=x=>700*(10**(x/2595)-1);
+ const edges=Array.from({length:26},(_,i)=>hz(mel(100)+(mel(3800)-mel(100))*i/25)*size/sr);
+ const filters=Array.from({length:24},(_,i)=>Array.from({length:size/2+1},(_,k)=>Math.max(0,Math.min((k-edges[i])/(edges[i+1]-edges[i]),(edges[i+2]-k)/(edges[i+2]-edges[i+1])))));
+ function features(samples,rate,start=0,end=samples.length/rate){
+  // Average adjacent samples when downsampling; preserve absolute offset within the audio clip.
+  const len=Math.max(0,Math.floor((Math.min(end,samples.length/rate)-start)*sr));if(len<1000)throw Error('Đoạn audio quá ngắn.');
+  const x=new Float32Array(len),ratio=rate/sr,off=start*rate;
+  for(let i=0;i<len;i++){let a=Math.floor(off+i*ratio),b=Math.min(samples.length,Math.max(a+1,Math.floor(off+(i+1)*ratio)));let s=0;for(let j=a;j<b;j++)s+=samples[j]||0;x[i]=s/(b-a||1);}
+  const frames=[];
+  for(let c=0;c<x.length;c+=hop){
+   const raw=new Float64Array(size),re=new Float64Array(size),im=new Float64Array(size);let power=0,avg=0;
+   for(let k=0;k<size;k++){let ix=c+k-size/2, v=x[ix]||0;raw[k]=v;avg+=v;power+=v*v;}
+   avg/=size;const rms=Math.sqrt(power/size),db=20*Math.log10(Math.max(rms,1e-7));
+   for(let k=0;k<size;k++){raw[k]-=avg;re[k]=(raw[k]-.96*(raw[k-1]||0))*(.54-.46*Math.cos(2*Math.PI*k/(size-1)));}
+   fft(re,im);const spec=Array.from({length:size/2+1},(_,k)=>re[k]*re[k]+im[k]*im[k]);const m=filters.map(f=>Math.log(1e-9+f.reduce((a,v,k)=>a+v*spec[k],0)));
+   const mf=Array.from({length:12},(_,i)=>mean(m.map((v,k)=>v*Math.cos(Math.PI*(i+1)*(k+.5)/24))));
+   // Normalised autocorrelation; select earliest strong local peak to limit octave errors.
+   const corr=[];let max=0;
+   if(rms>.0003){for(let lag=15;lag<=125;lag++){let ab=0,aa=0,bb=0;for(let k=75;k<380;k++){const a=raw[k],b=raw[k+lag];ab+=a*b;aa+=a*a;bb+=b*b;}const v=ab/Math.sqrt(aa*bb+1e-14);corr[lag]=v;if(v>max)max=v;}}
+   let lag=0;if(max>.67){for(let i=16;i<125;i++){if(corr[i]>=corr[i-1]&&corr[i]>=corr[i+1]&&corr[i]>.67&&corr[i]>=max*.91){lag=i;break;}}}
+   let f0=null;if(lag){const a=corr[lag-1],b=corr[lag],d=corr[lag+1],den=a-2*b+d;const delta=Math.abs(den)>1e-5?clamp(.5*(a-d)/den,-.5,.5):0;f0=sr/(lag+delta);}
+   frames.push({t:start+c/sr,db,mf,f0});
+  }
+  const peak=quantile(frames.map(f=>f.db),.95),threshold=Math.max(-68,peak-29);
+  let first=frames.findIndex(f=>f.db>threshold),last=frames.length-1;while(last>=0&&frames[last].db<=threshold)last--;
+  if(first<0||last-first<4||peak<-65)throw Error('Không phát hiện đủ tiếng nói. Hãy thử ghi lại gần micro hơn.');
+  first=Math.max(0,first-3);last=Math.min(frames.length-1,last+3);let out=frames.slice(first,last+1);
+  // Limit DTW memory without losing temporal positions for normal sentence lengths.
+  const stride=Math.max(1,Math.ceil(out.length/650));out=out.filter((_,i)=>i%stride===0);
+  const centre=med(out.filter(f=>f.f0&&f.db>threshold).map(f=>f.f0));
+  const avgMf=out[0].mf.map((_,j)=>mean(out.filter(f=>f.db>threshold).map(f=>f.mf[j])));
+  const scale=avgMf.map((v,j)=>Math.max(.18,Math.sqrt(mean(out.filter(f=>f.db>threshold).map(f=>(f.mf[j]-v)**2)))));
+  const energyMed=med(out.filter(f=>f.db>threshold).map(f=>f.db));
+  out.forEach(f=>{f.p=f.f0&&f.db>threshold&&centre?12*Math.log2(f.f0/centre):null;f.energy=f.db-energyMed;f.silent=f.db<=threshold;f.z=f.mf.map((v,j)=>clamp((v-avgMf[j])/scale[j],-4,4));});
+  // Isolated octave spikes are not useful pitch evidence.
+  for(let i=1;i<out.length-1;i++){const [a,b,c]=[out[i-1].p,out[i].p,out[i+1].p];if(a!=null&&b!=null&&c!=null&&Math.abs(a-c)<3&&Math.abs(b-(a+c)/2)>8)out[i].p=null;}
+  return {frames:out,start:out[0].t,end:out.at(-1).t+hop/sr*stride,voiced:out.filter(f=>f.p!=null).length};
+ }
+ const distance=(a,b)=>a.silent&&b.silent?.25:Math.sqrt(mean(a.z.map((v,i)=>(v-b.z[i])**2)))+(a.silent!==b.silent?.7:0);
+ function align(ref,rec){
+  const a=ref.frames,b=rec.frames,n=a.length,m=b.length,W=m+1;
+  const dp=new Float32Array((n+1)*(m+1));dp.fill(Infinity);dp[0]=0;const path=new Uint8Array(dp.length);
+  for(let i=1;i<=n;i++)for(let j=Math.max(1,Math.floor((i/n-.34)*m));j<=Math.min(m,Math.ceil((i/n+.34)*m));j++){
+   const k=i*W+j,cost=distance(a[i-1],b[j-1]),d=dp[k-W-1],u=dp[k-W]+.3,l=dp[k-1]+.3;
+   if(d<=u&&d<=l){dp[k]=cost+d;path[k]=1}else if(u<=l){dp[k]=cost+u;path[k]=2}else{dp[k]=cost+l;path[k]=3}
+  }
+  if(!Number.isFinite(dp[n*W+m]))throw Error('Không căn được hai đoạn audio.');
+  const map=Array.from({length:n},()=>[]);let i=n,j=m;
+  while(i&&j){map[i-1].push(j-1);let p=path[i*W+j];if(p===1){i--;j--}else if(p===2)i--;else if(p===3)j--;else break;}
+  const pairs=[];let last=0;
+  for(let k=0;k<n;k++){const js=map[k];let index=js.length?Math.round(mean(js)):last;index=clamp(index,0,m-1);last=index;pairs.push({ref:a[k],rec:b[index],index,dist:distance(a[k],b[index])});}
+  return pairs;
+ }
+ function compare(ref,rec,times,words){
+  const pairs=align(ref,rec);
+  const pitchPairs=pairs.filter(v=>v.ref.p!=null&&v.rec.p!=null),pitchCoverage=pitchPairs.length/Math.max(1,ref.voiced);
+  const pitchErr=mean(pitchPairs.map(v=>Math.min(15,Math.abs(v.ref.p-v.rec.p))));
+  const pitchScore=pitchPairs.length>=5&&pitchCoverage>=.28?Math.round(clamp(100-8*pitchErr-20*(1-Math.min(1,pitchCoverage)),0,100)):null;
+  const ratio=(rec.end-rec.start)/Math.max(.05,ref.end-ref.start),pace=Math.round(clamp(100-65*Math.abs(Math.log(ratio)),0,100));
+  const metrics=times.map(([s,e],i)=>{
+   const ps=pairs.filter(v=>v.ref.t>=s&&v.ref.t<=e),speech=ps.filter(v=>!v.ref.silent&&!v.rec.silent);
+   if(!speech.length)return {i,available:false,refStart:s,refEnd:e};
+   const recStart=Math.min(...ps.map(p=>p.rec.t)),recEnd=Math.min(rec.end,Math.max(...ps.map(p=>p.rec.t))+.04),rs=ps.map(p=>p.ref),cs=[...new Map(ps.map(p=>[p.index,p.rec])).values()];
+   const rdb=quantile(rs.map(p=>p.energy),.75),cdb=quantile(cs.map(p=>p.energy),.75);
+   const durRatio=(recEnd-recStart)/Math.max(.045,(e-s)*ratio);
+   const rp=rs.map(p=>p.p).filter(x=>x!=null),cp=cs.map(p=>p.p).filter(x=>x!=null);
+   const emphasis=clamp((cdb-rdb)*.7+6*Math.log2(Math.max(.12,durRatio))+(rp.length>=3&&cp.length>=3?(quantile(cp,.8)-quantile(rp,.8))*.65:0),-25,25);
+   const pp=ps.filter(p=>p.ref.p!=null&&p.rec.p!=null),pitchDelta=pp.length>=3?med(pp.map(p=>p.rec.p-p.ref.p)):null;
+   const trend=pp.length>=4?{ref:mean(pp.slice(-2).map(p=>p.ref.p))-mean(pp.slice(0,2).map(p=>p.ref.p)),rec:mean(pp.slice(-2).map(p=>p.rec.p))-mean(pp.slice(0,2).map(p=>p.rec.p))}:null;
+   const acoustic=mean(speech.map(p=>p.dist));const match=Math.round(clamp(100-28*acoustic,0,100));
+   return {i,available:true,refStart:s,refEnd:e,recStart,recEnd,emphasis,durRatio,match,pitchDelta,trend,sampleCount:speech.length};
+  });
+  const available=metrics.filter(x=>x.available&&x.sampleCount>=3),stress=available.length?Math.round(clamp(100-4.3*mean(available.map(x=>Math.abs(x.emphasis))),0,100)):null;
+  return {pairs,metrics,pitchScore,stress,pace,ratio,pitchCoverage,match:available.length?Math.round(mean(available.map(x=>x.match))):null,ref,rec};
+ }
+ return {features,compare};
+})();
+
+
+let shadowCleanup=null;
+function stopShadow(){if(shadowCleanup){shadowCleanup();shadowCleanup=null;}}
+function eventChange(r,e){
+ const w=r.words[e.i],n=r.words[e.i+1],clean=x=>(x||'').replaceAll('/','').replaceAll('~','').trim(),word=w.t.toLowerCase().replace(/[^a-z']/g,''),
+ strong={a:'eɪ',an:'æn',the:'ðiː',and:'ænd',to:'tuː',of:'ɒv',for:'fɔː',are:'ɑː',was:'wɒz',were:'wɜː',can:'kæn',be:'biː',you:'juː',your:'jɔː',her:'hɜː',his:'hɪz',have:'hæv',has:'hæz',had:'hæd',do:'duː',does:'dʌz',as:'æz',at:'æt',from:'frɒm',that:'ðæt',than:'ðæn',or:'ɔː',some:'sʌm',them:'ðem',us:'ʌs',but:'bʌt',will:'wɪl',"you'll":'juːl',"there's":'ðeəz'};
+ const p=clean(w.ipa),q=clean(n?.displayIPA||n?.ipa).replace(/^[ˈˌ]/,''),first=(q.match(/^(tʃ|dʒ|eɪ|aɪ|ɔɪ|əʊ|aʊ|ɪə|eə|ʊə|[a-zɑɒɔəɜɪʊæʌɛɡŋθðʃʒ](?:ː)?)/u)||[])[0]||q.charAt(0);
+ const base=strong[word]||p,weak=w.weak||e.example.split('→')[1]?.trim()||w.displayIPA;
+ switch(e.kind){
+ case 'weak': return weak==='/'+base+'/'?weak+' (đọc nhẹ, ngắn hơn)':('/'+base+'/ → '+weak);
+ case 'reduction':return word==='and'?'/ænd/ → /ən/ hoặc /n/':word==='of'?'/ɒv/ → /əv/ hoặc /ə/':'/'+base+'/ → '+(weak||w.displayIPA);
+ case 'link':{const c=e.mark.replace(/[\/‿]/g,'');return '/'+c+'/ + /'+first+'/ → ['+c+'‿'+first+']';}
+ case 'linking R':return '∅ + /'+first+'/ → [r‿'+first+']';
+ case 'vowel link':{const glide=e.mark.includes('w')?'w':'j';let last=(p.match(/(eɪ|aɪ|ɔɪ|əʊ|aʊ|ɪə|eə|ʊə|[a-zɑɒɔəɜɪʊæʌɛ](?:ː)?)$/u)||[])[0]||'V';return '/'+last+'/ + /'+first+'/ → ['+last+'('+glide+')'+first+']';}
+ case 'assimilation':return e.mark.includes('tʃ')?'/t/ + /j/ → [tʃ]':e.mark.includes('dʒ')?'/d/ + /j/ → [dʒ]':e.mark.includes('ŋ')?'/n/ + /'+first+'/ → [ŋ'+first+']':e.mark.includes('m')?'/n/ + /'+first+'/ → [m'+first+']':e.mark;
+ case 'unreleased':return '/'+e.mark.replace(/[\[\]̚]/gu,'')+'/ → '+e.mark;
+ case 'elision':return '/'+e.mark.replace(/[()?]/g,'')+'/ → ∅ (có thể lược)';
+ case 'dark L':return '/l/ → [ɫ]';
+ case 'silent':return 'Chữ “'+e.example.split('·').at(-1).trim()+'” → ∅';
+ case 'flow':return '/'+p+'/ + /'+clean(n?.ipa)+'/ → đọc liền, không bắt buộc biến âm';
+ default:return e.mark;
+ }
+}
+function makeShadow(r){
+ const sec=el('section','shadow-area'),header=el('div','shadow-header'),title=el('div');
+ title.append(el('h3','','Ghi âm & luyện shadowing'),el('p','','Nghe mẫu, đọc lại cả câu rồi đối chiếu. Bản ghi được xử lý trên thiết bị.'));
+ const state=el('span','shadow-state','Sẵn sàng');state.setAttribute('role','status');state.setAttribute('aria-live','polite');
+ header.append(title,state);sec.append(header);
+ const actions=el('div','shadow-actions'),recBtn=button('record-button','● Ghi âm',()=>record()),upload=el('label','outline upload-label','↑ Tải bản ghi'),file=el('input');
+ file.type='file';file.accept='audio/*,.webm,.m4a,.mp3,.wav,.ogg';file.setAttribute('aria-label','Tải bản ghi của bạn');upload.append(file);
+ const clear=button('outline','Xóa bản ghi',()=>reset());clear.disabled=true;actions.append(recBtn,upload,clear);sec.append(actions);
+ const result=el('div','shadow-results');sec.append(result);
+ let recorder=null,stream=null,timer=null,started=0,epoch=0,disposed=false,recUrl=null,review=null,stopAt=null,ctx=null,resize=null,pending=false;
+ const cleanupStream=()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}};
+ const dropReview=()=>{if(review)review.pause();review=null;stopAt=null;if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null;}if(resize){resize.disconnect();resize=null;}};
+ function reset(){epoch++;clearInterval(timer);if(recorder&&recorder.state!=='inactive'){recorder.onstop=null;recorder.stop();}recorder=null;cleanupStream();dropReview();pending=false;recBtn.disabled=false;recBtn.textContent='● Ghi âm';recBtn.classList.remove('recording');file.disabled=false;file.value='';clear.disabled=true;result.replaceChildren();state.textContent='Sẵn sàng';}
+ shadowCleanup=()=>{disposed=true;reset();if(ctx){ctx.close().catch(()=>{});ctx=null;}};
+ async function record(){
+  if(pending){return;}if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){state.textContent='Trình duyệt không hỗ trợ ghi âm. Hãy tải tệp audio.';return;}
+  reset();const ticket=epoch;pending=true;state.textContent='Đang xin quyền micro…';recBtn.disabled=true;file.disabled=true;
+  try{
+   player.pause();activeSource?.pause();const acquired=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false},video:false});
+   if(disposed||ticket!==epoch){acquired.getTracks().forEach(t=>t.stop());return;}stream=acquired;
+   recorder=new MediaRecorder(stream);let chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   recorder.onerror=()=>{reset();state.textContent='Không thể ghi âm. Thử tải bản ghi.';};
+   recorder.onstop=()=>{clearInterval(timer);cleanupStream();recorder=null;recBtn.textContent='● Ghi âm lại';recBtn.classList.remove('recording');if(disposed||ticket!==epoch)return;file.disabled=false;pending=false;analyse(new Blob(chunks,{type:chunks[0]?.type||'audio/webm'}));};
+   recorder.start();pending=false;recBtn.disabled=false;recBtn.textContent='■ Dừng ghi';recBtn.classList.add('recording');started=Date.now();state.textContent='Đang ghi 0:00';timer=setInterval(()=>{let n=Math.floor((Date.now()-started)/1000);state.textContent='Đang ghi '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(n>=45&&recorder?.state==='recording')recorder.stop();},200);
+  }catch(e){if(disposed||ticket!==epoch)return;reset();state.textContent='Không truy cập được micro. Hãy cấp quyền hoặc tải bản ghi.';}
+ }
+ file.onchange=()=>{let f=file.files?.[0];if(!f)return;reset();analyse(f);};
+ async function analyse(blob){
+  const ticket=++epoch;dropReview();result.replaceChildren();clear.disabled=false;recBtn.disabled=false;file.disabled=false;
+  if(!blob?.size){state.textContent='Bản ghi trống. Hãy thử lại.';return;}
+  if(blob.size>20*1024*1024){state.textContent='Tệp quá lớn (tối đa 20 MB).';return;}
+  recUrl=URL.createObjectURL(blob);review=el('audio','shadow-player');review.controls=true;review.preload='metadata';review.src=recUrl;
+  review.addEventListener('play',()=>{player.pause();activeSource?.pause();});review.addEventListener('timeupdate',()=>{if(review&&stopAt!==null&&review.currentTime>=stopAt){review.pause();stopAt=null;}});
+  const playerRow=el('div','shadow-review');playerRow.append(el('span','','Bản ghi của bạn'),review);result.append(playerRow);
+  state.textContent='Đang phân tích…';
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Trình duyệt không hỗ trợ phân tích audio.');
+   ctx=ctx||new AC();
+   const [a,b]=bounds(r),isCustom=!!custom[r.id],refURL=audioURL(isCustom?'source':r.id),referenceBytes=await fetch(refURL).then(x=>x.arrayBuffer());
+   const recBytes=await blob.arrayBuffer();
+   const [refBuf,recBuf]=await Promise.all([ctx.decodeAudioData(referenceBytes),ctx.decodeAudioData(recBytes)]);
+   if(disposed||ticket!==epoch)return;
+   if(recBuf.duration>45.5)throw Error('Vui lòng dùng bản ghi dưới 45 giây.');
+   const getMono=buf=>{if(buf.numberOfChannels===1)return buf.getChannelData(0);let x=new Float32Array(buf.length);for(let k=0;k<buf.numberOfChannels;k++){let c=buf.getChannelData(k);for(let i=0;i<x.length;i++)x[i]+=c[i]/buf.numberOfChannels;}return x;};
+   await new Promise(resolve=>setTimeout(resolve,20));if(disposed||ticket!==epoch)return;
+   const ref=ShadowEngine.features(getMono(refBuf),refBuf.sampleRate,isCustom?a:0,isCustom?b:refBuf.duration),rec=ShadowEngine.features(getMono(recBuf),recBuf.sampleRate);
+   const times=wordTimes(r).map(([s,e])=>isCustom?[s,e]:[s-r.start,e-r.start]);
+   const data=ShadowEngine.compare(ref,rec,times,r.words);if(disposed||ticket!==epoch)return;
+   showResults(data);state.textContent='Đã đối chiếu';
+  }catch(e){if(disposed||ticket!==epoch)return;state.textContent=e.message||'Không phân tích được audio.';result.append(el('p','shadow-warning','Hãy ghi cả câu ở nơi yên tĩnh, hoặc thử tải tệp MP3/WAV khác.'));}
+ }
+ function showResults(data){
+  const cards=el('div','shadow-metrics');
+  [['Ngữ điệu',data.pitchScore,'Độ giống đường lên/xuống'],['Trọng âm',data.stress,'Năng lượng, độ dài, đỉnh giọng'],['Nhịp độ',data.pace,'Tỉ lệ thời lượng nói'],['Âm học',data.match,'So sánh phổ âm học, không phải độ đúng IPA']].forEach(([name,value,desc])=>{
+    let card=el('div','shadow-metric'),val=el('strong','',value==null?'—':value+' / 100');card.append(el('span','',name),val,el('small','',desc));cards.append(card);});result.append(cards);
+  const note=el('p','shadow-note','Điểm tương đồng ước lượng, không phải điểm IELTS. Không cần bắt chước giọng cao/thấp tuyệt đối; biểu đồ chuẩn hoá theo cao độ trung tâm của mỗi người.');result.append(note);
+  const chartHead=el('div','shadow-chart-header');chartHead.append(el('strong','','So sánh đường ngữ điệu'),el('span','ref-key','● Audio gốc'),el('span','rec-key','● Bản ghi'));
+  const canvas=el('canvas','shadow-chart');canvas.setAttribute('aria-label','Biểu đồ cao độ tương đối, đường đỏ audio gốc và đường xanh bản ghi, căn theo từng từ');canvas.setAttribute('role','img');result.append(chartHead,canvas,el('p','shadow-note','Trục ngang: thời gian audio gốc đã căn với bản ghi. Khoảng đứt: không có cao độ đủ tin cậy.'));
+  const draw=()=>drawShadowChart(canvas,data,r);if(typeof ResizeObserver!=='undefined'){resize=new ResizeObserver(draw);resize.observe(canvas);}draw();
+  if(data.pitchScore==null)result.append(el('p','shadow-warning','Không đủ đoạn giọng hữu thanh để so sánh ngữ điệu. Hãy ghi lại rõ hơn.'));
+  if(data.ratio<.55||data.ratio>1.9||data.match!=null&&data.match<75)result.append(el('p','shadow-warning','Hai bản ghi có khác biệt lớn về độ dài hoặc âm học. Căn theo từ có thể sai — hãy đọc đủ câu và thử lại.'));
+  const title=el('h4','','Gợi ý sửa từng từ');result.append(title,el('p','shadow-note','Độ giống âm học giúp tìm đoạn cần nghe lại, không xác định chính xác âm vị bị sai. Các âm bên dưới là mục tiêu luyện tập, không phải lỗi đã được nhận dạng.'));
+  const table=el('div','shadow-word-list');
+  data.metrics.forEach((m,i)=>{
+   const w=r.words[i],row=el('div','shadow-word'),info=el('div','shadow-word-info'),head=el('div','shadow-word-title');head.append(el('strong','',w.t),el('span','word-ipa',w.displayIPA||w.ipa));
+   const reliable=m.available&&m.sampleCount>=3;const hints=[];
+   if(!reliable){hints.push('Chưa đủ tín hiệu để đánh giá từ này.');}
+   else{
+    if(m.emphasis<-4.8)hints.push('Nhấn nhẹ hoặc ngắn hơn mẫu: tăng độ nổi bật của từ.');
+    else if(m.emphasis>4.8)hints.push('Nhấn mạnh hoặc dài hơn mẫu: giảm độ nổi bật.');
+    if(m.durRatio<.62)hints.push('Đọc nhanh hơn mẫu ở đoạn này.');else if(m.durRatio>1.5)hints.push('Kéo dài hơn mẫu ở đoạn này.');
+    if(m.pitchDelta!=null&&Math.abs(m.pitchDelta)>3)hints.push(m.pitchDelta>0?'Cao độ tương đối cao hơn mẫu: thử hạ giọng.':'Cao độ tương đối thấp hơn mẫu: thử nâng giọng.');
+    if(m.trend&&Math.abs(m.trend.ref)>2.5&&Math.sign(m.trend.ref)!==Math.sign(m.trend.rec)&&Math.abs(m.trend.rec)>1)hints.push(m.trend.ref>0?'Mẫu đi lên ở đoạn này, thử nâng dần giọng.':'Mẫu đi xuống ở đoạn này, thử hạ dần giọng.');
+    if(m.match<65)hints.push('Âm học khác mẫu — nghe lại nguyên âm/phụ âm trong IPA.');
+    else if(!hints.length)hints.push('Tương đối gần mẫu về nhịp và âm học.');
+   }
+   const ev=r.events.filter(e=>e.i===i||(e.i===i-1&&e.link));const targets=[...new Set(ev.map(e=>eventChange(r,e)))].slice(0,4);
+   if(targets.length)hints.push('Mục tiêu: '+targets.join(' · '));
+   info.append(head,el('p','',hints.join(' ')));
+   const controls=el('div','shadow-word-controls'),pill=el('span','shadow-pill'+(reliable&&m.match<65?' needs-review':''),reliable?m.match+'%':'—');
+   const model=button('outline','Mẫu',()=>{review?.pause();seekAbs(wordTimes(r)[i][0]);playCurrent();}),mine=button('outline','Tôi',()=>{if(!review||!m.available)return;player.pause();stopAt=m.recEnd+.035;review.currentTime=Math.max(0,m.recStart-.035);review.play().catch(()=>{});});
+   mine.disabled=!m.available;controls.append(pill,model,mine);row.append(info,controls);table.append(row);
+  });result.append(table);
+ }
+ return sec;
+}
+function drawShadowChart(canvas,data,r){
+ const d=canvasContext(canvas);if(!d)return;
+ const {ctx,w,h}=d,margin={l:35,r:12,t:13,b:29},W=w-margin.l-margin.r,H=h-margin.t-margin.b;
+ if(W<20||H<20)return;const frames=data.pairs,lo=data.ref.start,hi=data.ref.end;
+ const all=frames.flatMap(p=>[p.ref.p,p.rec.p]).filter(x=>x!=null),max=Math.min(24,Math.max(5,...all.map(x=>Math.abs(x))))+1;
+ const x=t=>margin.l+(t-lo)/Math.max(.01,hi-lo)*W,y=v=>margin.t+H*(1-(Math.min(max,Math.max(-max,v))+max)/(max*2));
+ ctx.font='10px system-ui';ctx.textAlign='right';ctx.strokeStyle='#e4e9e3';ctx.fillStyle='#66766b';
+ [-max,0,max].forEach(v=>{ctx.beginPath();ctx.moveTo(margin.l,y(v));ctx.lineTo(w-margin.r,y(v));ctx.stroke();ctx.fillText(v===0?'Giữa':v<0?'Thấp':'Cao',margin.l-5,y(v)+3);});
+ const step=Math.max(1,Math.ceil(r.words.length/Math.max(2,Math.floor(W/70))));
+ data.metrics.forEach((m,i)=>{if(i%step!==0)return;let xx=x(m.refStart);if(xx<margin.l||xx>w-margin.r)return;ctx.strokeStyle='#e7eae7';ctx.beginPath();ctx.moveTo(xx,margin.t);ctx.lineTo(xx,margin.t+H);ctx.stroke();ctx.fillStyle='#67786c';ctx.textAlign='left';ctx.fillText(r.words[i].t,Math.min(w-35,xx+2),h-11);});
+ [['ref','#ba183a'],['rec','#187eaf']].forEach(([key,color])=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();let last=null;for(const p of frames){const v=p[key].p,xx=x(p.ref.t);if(v==null){last=null;continue;}let yy=y(v);if(last==null)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);last=xx;}ctx.stroke();});
+}
+
+'use strict';
 const $=id=>document.getElementById(id),player=$('player');
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+let connectedVisible=load('youpass-connected-visible',true);
 let custom=load('youpass-p2-timing-v2',{}),selected=null,filter='all',rate=1,repeat=false,sourceMode=false,request=0,lastWord=-2,lastDraw=0,previewEnd=null,activeSource=null,marked=true;
 const cache=new Map();
 function audioURL(id){id=String(id);if(cache.has(id))return cache.get(id);const b=atob(AUDIO_MAP[id]),arr=new Uint8Array(b.length);for(let i=0;i<b.length;i++)arr[i]=b.charCodeAt(i);const url=URL.createObjectURL(new Blob([arr],{type:'audio/mpeg'}));cache.set(id,url);return url;}
@@ -70,7 +288,7 @@ function renderList(){let root=$('transcript');root.replaceChildren();const q=$(
  if(!filtered.length)root.append(el('div','empty','Không tìm thấy câu.'));
  if(selected&&filtered.some(r=>r.id===selected.id))openPanel(selected,false,false,true);
 }
-function closePanel(clear=true){player.pause();cancelAnimationFrame(request);if(activeSource){activeSource.pause();activeSource=null;}const former=document.querySelector('.transcript-row .expanded');if(former){let row=former.parentNode;row.querySelector('.sentence-button').classList.remove('active');row.querySelector('.sentence-button').setAttribute('aria-expanded','false');row.querySelector('.speaker-label').classList.remove('active');row.querySelectorAll('.plainword.current').forEach(w=>w.classList.remove('current'));former.remove();}
+function closePanel(clear=true){stopShadow();player.pause();cancelAnimationFrame(request);if(activeSource){activeSource.pause();activeSource=null;}const former=document.querySelector('.transcript-row .expanded');if(former){let row=former.parentNode;row.querySelector('.sentence-button').classList.remove('active');row.querySelector('.sentence-button').setAttribute('aria-expanded','false');row.querySelector('.speaker-label').classList.remove('active');row.querySelectorAll('.plainword.current').forEach(w=>w.classList.remove('current'));former.remove();}
  if(clear)selected=null;}
 function toggle(id){if(selected?.id===id){closePanel();return;}closePanel();openPanel(rowById(id),true,true);}
 function createCanvas(id,height){let c=el('canvas');c.id=id;c.setAttribute('aria-label',id==='wave'?'Dạng sóng audio':'Đường cao độ F0');c.height=height;return c;}
@@ -82,7 +300,7 @@ function makePanel(r){
  let actions=el('div','head-actions');const adj=button('text-button','Căn audio',()=>{const p=$('adjust');if(p){p.remove();if(activeSource){activeSource.pause();activeSource=null};}else{player.pause();box.insertBefore(makeAdjust(r),box.querySelector('.analysis-grid'));}});actions.append(adj,button('close','×',()=>closePanel()));header.append(meta,actions);box.append(header);
  const ab=el('section','audio-box'),am=el('div','audio-main'),play=button('play-big','▶',()=>player.paused?playCurrent():player.pause());play.id='playButton';play.setAttribute('aria-label','Phát câu');
  let body=el('div','audio-body'),lab=el('div','audio-label'),status=el('span','','Audio gốc');status.id='status';lab.append(el('b','','Nghe & shadowing'),status);let wav=el('div','wave-wrap'),wave=createCanvas('wave',37),seek=el('input');seek.type='range';seek.min='0';seek.max='1000';seek.value='0';seek.id='seek';seek.setAttribute('aria-label','Tua đoạn audio');seek.oninput=()=>{seekAbs(bounds(r)[0]+Number(seek.value)/1000*currentLength());syncUI(true);};wav.append(wave,seek);let times=el('div','time-caption');const elapsed=el('span','','0.00s');elapsed.id='elapsed';times.append(elapsed,el('span','',(b-a).toFixed(2)+'s'));body.append(lab,wav,times);am.append(play,body);
- const tools=el('div','audio-tools'),speeds=el('div','speed-set');[.65,.8,1].forEach(v=>{let bt=button(v===rate?'on':'',v+'×',()=>{rate=v;player.playbackRate=rate;[...speeds.children].forEach(x=>x.classList.toggle('on',x===bt))});speeds.append(bt)});const rep=button('tool'+(repeat?' on':''),'⟳ Lặp câu',()=>{repeat=!repeat;rep.classList.toggle('on',repeat);rep.setAttribute('aria-pressed',String(repeat));});rep.setAttribute('aria-pressed',String(repeat));const rest=button('tool','↺ Nghe lại',()=>{seekAbs(bounds(r)[0]);playCurrent();});const dl=el('a','tool tool-download','↓ MP3');dl.href=audioURL(r.id);dl.download='Youpass-part2-cau-'+String(r.id).padStart(2,'0')+'.mp3';dl.title='Tải audio cắt sẵn';tools.append(speeds,rep,rest,dl);ab.append(am,tools);box.append(ab);
+ const tools=el('div','audio-tools'),speeds=el('div','speed-set');[.65,.8,1].forEach(v=>{let bt=button(v===rate?'on':'',v+'×',()=>{rate=v;player.playbackRate=rate;[...speeds.children].forEach(x=>x.classList.toggle('on',x===bt))});speeds.append(bt)});const rep=button('tool'+(repeat?' on':''),'⟳ Lặp câu',()=>{repeat=!repeat;rep.classList.toggle('on',repeat);rep.setAttribute('aria-pressed',String(repeat));});rep.setAttribute('aria-pressed',String(repeat));const rest=button('tool','↺ Nghe lại',()=>{seekAbs(bounds(r)[0]);playCurrent();});const dl=el('a','tool tool-download','↓ MP3');dl.href=audioURL(r.id);dl.download='Youpass-part2-cau-'+String(r.id).padStart(2,'0')+'.mp3';dl.title='Tải audio cắt sẵn';const prev=button('nav-small','‹ Câu trước',()=>jump(r.id-1)),next=button('nav-small','Câu tiếp ›',()=>jump(r.id+1));prev.disabled=r.id===1;next.disabled=r.id===LESSON.length;tools.append(speeds,rep,rest,prev,next,dl);ab.append(am,tools);box.append(ab,makeShadow(r));
  const boardWrap=el('section','annotate-board'),bh=el('div','board-header'),title=el('div');title.append(el('h3','','Pronunciation & intonation'),el('p','','IPA Anh–Anh · Bấm từ để nghe từ đó trong câu'));const marks=button('outline',marked?'Ẩn ký hiệu':'Hiện ký hiệu',()=>{marked=!marked;board.classList.toggle('hide',!marked);marks.textContent=marked?'Ẩn ký hiệu':'Hiện ký hiệu';});bh.append(title,marks);boardWrap.append(bh);
  const board=el('div','sentence-board'+(!marked?' hide':''));board.id='board';
  r.groups.forEach(gr=>{
@@ -98,7 +316,7 @@ function makePanel(r){
  });boardWrap.append(board);
  const il=el('div','inline-legend');[['↑','Trọng âm'],['‿','Nối âm'],['/ə/','Dạng yếu'],['[t̚]','Âm cuối không bật'],['(t?)','Có thể lược'],['×','Chữ câm'],['//','Cụm ý']].forEach(([m,t])=>{let span=el('span');span.append(el('b','',m),document.createTextNode(' '+t));il.append(span)});boardWrap.append(il,el('div','disclaimer','IPA Anh–Anh tham khảo; dạng yếu được ghi theo ngữ cảnh. Dấu ? chỉ biến thể có thể xảy ra. Mốc từ căn tự động, có thể lệch nhẹ.'));
  if(r.alignmentSpread>.22)boardWrap.append(el('div','warning','Mốc từ của câu này có độ bất định cao hơn. Hãy dùng “Căn audio” để sửa nếu highlight chưa khớp.'));
- const analysis=el('div','analysis-grid');analysis.append(boardWrap,makeDetails(r));box.append(analysis);const nav=el('div','foot-actions'),prev=button('nav-small','‹ Câu trước',()=>jump(r.id-1)),next=button('nav-small','Câu tiếp ›',()=>jump(r.id+1));prev.disabled=r.id===1;next.disabled=r.id===LESSON.length;nav.append(prev,next);box.append(nav);return box;
+ const analysis=el('div','analysis-grid'+(!connectedVisible?' connected-hidden':''));analysis.append(boardWrap,makeDetails(r,analysis));box.append(analysis);return box;
 }
 const NS='http://www.w3.org/2000/svg';
 function svgEl(t,a){const x=document.createElementNS(NS,t);Object.entries(a).forEach(([k,v])=>x.setAttribute(k,v));return x;}
@@ -119,16 +337,19 @@ function pitchSvg(w,r){const svg=svgEl('svg',{viewBox:'0 0 100 46',preserveAspec
  return svg;
 }
 function linkSvg(){const svg=svgEl('svg',{viewBox:'0 0 100 24',preserveAspectRatio:'none',class:'link-svg','aria-hidden':'true'});svg.append(svgEl('path',{d:'M1 3 Q49 37 99 3',stroke:'#ba183a','stroke-width':'2',fill:'none','stroke-linecap':'round','vector-effect':'non-scaling-stroke'}));return svg;}
-function makeDetails(r){
- const d=el('section','detail-area'),right=el('div');
- right.append(el('h3','','Connected speech'));
+function makeDetails(r,analysis){
+ const d=el('section','detail-area'),head=el('div','connected-head'),right=el('div','connected-content');
+ const toggle=button('outline',connectedVisible?'Ẩn':'Hiện',()=>{connectedVisible=!connectedVisible;store('youpass-connected-visible',connectedVisible);right.hidden=!connectedVisible;analysis.classList.toggle('connected-hidden',!connectedVisible);toggle.textContent=connectedVisible?'Ẩn':'Hiện';toggle.setAttribute('aria-expanded',String(connectedVisible));});
+ toggle.setAttribute('aria-expanded',String(connectedVisible));toggle.setAttribute('aria-label','Ẩn hoặc hiện Connected speech');right.hidden=!connectedVisible;head.append(el('h3','','Connected speech'),toggle);d.append(head);
  let n=0;
  groups.forEach(([title,types])=>{
   const ev=r.events.filter(e=>types.includes(e.kind));if(!ev.length)return;n+=ev.length;right.append(el('h4','',title));const block=el('div','events-group');ev.forEach(e=>{
-   let x=el('div','event'),marker=el('span','marker',e.mark||'/ə/'),eg=el('div','example',e.example);eg.append(el('small','event-kind',kinds[e.kind]||e.kind));let detail=e.why;const w=r.words[e.i],n=r.words[e.i+1];if(e.link&&n){const gap=Math.max(0,n.s-w.e);detail+=' Căn âm học: '+(gap<.06?'hai từ có mốc rất sát nhau (dưới 0,06s).':'khoảng cách ước lượng '+gap.toFixed(2)+'s; hãy kiểm tra có ngắt không.');}else if(e.kind==='weak'&&w?.dur)detail+=' Thời lượng từ ước tính '+w.dur.toFixed(2)+'s.';let desc=el('span','desc',detail);x.append(marker,eg,desc);block.append(x);
+   let x=el('div','event'),marker=el('span','marker',e.mark||'/ə/'),eg=el('div','example',e.example);eg.append(el('small','event-kind',kinds[e.kind]||e.kind));
+   let desc=el('span','desc',e.why),change=el('div','event-change',eventChange(r,e));x.append(marker,eg,change,desc);block.append(x);
   });right.append(block);
  });
  if(!n)right.append(el('p','','Câu ngắn: tập trung âm cuối, độ rõ nguyên âm và hướng giọng.'));
+ right.append(el('p','disclaimer','Các biến thể là mục tiêu luyện đọc, không phải kết luận chắc chắn về âm đã xuất hiện trong bản ghi.'));
  d.append(right);return d;
 }
 function makeAdjust(r){
@@ -166,7 +387,7 @@ function canvasContext(c){if(!c)return null;let rect=c.getBoundingClientRect();i
 function drawWave(){if(!selected)return;let d=canvasContext($('wave'));if(!d)return;let {ctx,w,h}=d,a=selected.wave,max=Math.max(.01,...a),n=Math.min(160,Math.max(15,Math.floor(w/4))),t=playPosition()/currentLength();for(let i=0;i<n;i++){let start=Math.floor(i/n*a.length),end=Math.max(start+1,Math.floor((i+1)/n*a.length)),amp=Math.max(.005,...a.slice(start,end))/max,L=Math.max(2,Math.pow(amp,.75)*h*.9);ctx.fillStyle=i/n<t?'#278349':'#b8d3bc';ctx.fillRect(i*w/n,(h-L)/2,Math.max(1,w/n-1.5),L);}if(sourceMode){ctx.fillStyle='#647b65';ctx.font='10px sans-serif';ctx.fillText('Dạng sóng bản cắt ban đầu',4,11);}}
 $('search').oninput=()=>{closePanel();renderList()};document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{filter=b.dataset.speaker;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('on',x===b));closePanel();renderList();});
 $('legendBtn').onclick=()=>$('legend').showModal();$('legendClose').onclick=$('legendOk').onclick=()=>$('legend').close();
-window.addEventListener('resize',()=>syncUI(true));document.addEventListener('keydown',e=>{if(!selected||['INPUT','BUTTON','A','SUMMARY'].includes(document.activeElement.tagName)||document.querySelector('dialog[open]'))return;if(e.code==='Space'){e.preventDefault();player.paused?playCurrent():player.pause();}});
+window.addEventListener('resize',()=>syncUI(true));document.addEventListener('keydown',e=>{if(!selected||['INPUT','BUTTON','A','SUMMARY','AUDIO','LABEL'].includes(document.activeElement.tagName)||document.querySelector('dialog[open]'))return;if(e.code==='Space'){e.preventDefault();player.paused?playCurrent():player.pause();}});
 renderList();
 
  }catch(e){console.error(e);document.getElementById('transcript').textContent='Không tải được bài luyện. Hãy tải lại trang.';}})();
