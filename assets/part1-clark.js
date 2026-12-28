@@ -51,28 +51,16 @@ function clarkEstimate(kind,text,s,a,segments=[]){
  if(kind==='fluency'){
   if(n<12||!a||a.spoken<3)return out(null,'Cần bản ghi đủ tiếng nói và transcript để đánh giá cả độ trôi chảy lẫn liên kết ý.');
   const long=a.pauses.filter(p=>p.length>=.8),pauseShare=long.reduce((v,p)=>v+p.length,0)/Math.max(1,a.span),interrupt=ratio(s.filled+s.repeat.length),links=s.matches.length;
-  const band=(pauseShare>.30||interrupt>.16)?'<6':pauseShare>.14||interrupt>.08?'6':links>=4&&n>=40&&pauseShare<.07&&interrupt<.035?'8':links>=2&&n>=22?'7':links>=1?'6':null;
-  return out(band,'Khoảng nghỉ dài: '+long.length+'; dấu hiệu liên kết khác nhau: '+links+'; từ đệm/lặp: '+(s.filled+s.repeat.length)+'. Chưa tự xác minh được độ đúng trọng tâm, liên kết có hợp nghĩa hay lý do ngập ngừng.');
+  const band=null; // Do not convert linker counts, answer length or pause duration directly into IELTS band.
+  return out(band,'Khoảng nghỉ dài: '+long.length+'; dấu hiệu liên kết khác nhau: '+links+'; từ đệm/lặp: '+(s.filled+s.repeat.length)+'. Không quy band từ số lượng từ nối, độ dài hoặc khoảng nghỉ; cần kiểm tra độ đúng trọng tâm, quan hệ logic và lý do ngập ngừng rồi đối chiếu rubric.');
  }
- const recognised=segments.filter(r=>Number.isFinite(r.confidence)&&r.confidence>0&&r.confidence<=1&&r.text);
- const recognisedWords=recognised.reduce((v,r)=>v+tokens(r.text).length,0);
- if(!a||a.spoken<4||a.coverage<.3||n<12||recognisedWords<12)return out(null,'Chưa đủ bản ghi/nhận dạng đáng tin để đưa ra mức tham khảo. Nghe lại rồi đối chiếu rubric bên dưới.');
- // ASR confidence is NOT intelligibility; pitch range is NOT correct stress.
- const confidence=recognised.reduce((v,r)=>v+r.confidence*tokens(r.text).length,0)/recognisedWords;
- const voiced=a.frames.filter(f=>f.p!=null&&!f.silent).map(f=>f.p).sort((x,y)=>x-y);
- const range=voiced.length?voiced[Math.floor((voiced.length-1)*.9)]-voiced[Math.floor((voiced.length-1)*.1)]:0;
- const contours=a.groups.filter(g=>g.tone!=='—'&&g.tone!=='→').length;
- let band=null;
- if(confidence>=.85&&range>=3&&contours>=2)band='7';
- else if(confidence>=.70&&range>=1.5)band='6';
- // Do not infer poor pronunciation from noisy ASR or claim 8/9 with unmeasured phonemes.
- return out(band,'Tín hiệu nhận dạng và sự thay đổi cao độ/ranh giới cụm ý chỉ là dấu hiệu gián tiếp. Chưa xác minh được âm vị, độ dễ hiểu hay nhấn đúng nghĩa; cần nghe lại để xác nhận mọi band, đặc biệt 8 và >8.');
+ return out(null,'Đối chiếu Pronunciation Assessment Framework; không suy band từ ASR confidence hoặc biên độ cao độ.');
 }
 function appendClarkBand(card,kind,text,s,a,segments){
  const result=clarkEstimate(kind,text,s,a,segments),block=el('div','clark-band'),top=el('div','row band-heading');
  top.append(el('strong','','Band luyện tập'),el('span','band-badge',result.band?'Band '+result.band:'Chưa đủ dữ liệu'));
  block.append(top,el('p','small',result.band?'Ước tính từ tín hiệu (độ tin cậy thấp). '+result.why:result.why));
- const guide=el('details','band-rubric'), summary=el('summary','','Đối chiếu band theo Mat Clark'), list=el('div','rubric-list');
+ const guide=el('details','band-rubric'), summary=el('summary','','Đối chiếu IELTS Band Descriptors & Mat Clark'), list=el('div','rubric-list');
  guide.append(summary);
  CLARK_BANDS.forEach((band,i)=>{const row=el('div','rubric-row');row.append(el('b','','Band '+band),el('span','',CLARK_RUBRIC[kind][i]));list.append(row)});
  guide.append(list,el('p','small','Chọn mức phù hợp sau khi nghe/đọc lại. Đây là mức tự đối chiếu, không thay thế bài thi đầy đủ.'));
@@ -179,7 +167,7 @@ function appendClarkVocab(root,topic,text){
  const panel=el('section','result vocab-upgrade');panel.append(el('h3','','Gợi ý nâng cấp từ vựng'),el('p','small','Mat Clark §1.9 · '+data.source+' · Không chấm Lexical Resource.'));
  if(!data.suggestions.length){panel.append(el('p','muted','Chưa tìm thấy cụm nào trong câu trả lời khớp ngữ cảnh của từ vựng Mat Clark. Giữ cách diễn đạt hiện tại thay vì thêm từ hoặc idiom gượng ép.'));}
  else {
-  panel.append(el('p','small','Các thay thế dưới đây giữ ý gốc. Kiểm tra lại chủ ngữ, thì và ngữ cảnh khi áp dụng.'));
+  panel.append(el('p','small','Chỉ chọn thay thế nếu phù hợp nghĩa, sắc thái và cách nói tự nhiên. Không bắt buộc chèn idiom khi câu gốc đã tốt. Kiểm tra lại chủ ngữ, thì và ngữ cảnh.'));
   data.suggestions.forEach(item=>{const row=el('div','vocab-row');row.append(el('strong','',item.term),el('p','small',item.meaning),el('p','',item.before+' → '+item.after),btn('▶ Nghe cụm gợi ý',()=>speak(item.after)));panel.append(row)});
   let revised=text;[...data.suggestions].sort((a,b)=>b.start-a.start).forEach(x=>{revised=revised.slice(0,x.start)+x.after+revised.slice(x.start+x.before.length)});
   const d=el('details','guide');d.append(el('summary','','Xem câu trả lời với các thay thế'),el('p','vocab-revised',revised),btn('▶ Nghe câu trả lời',()=>speak(revised)));panel.append(d);
