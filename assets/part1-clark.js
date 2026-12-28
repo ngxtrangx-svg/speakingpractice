@@ -43,22 +43,22 @@ function clarkEstimate(kind,text,s,a,segments=[]){
  const out=(band,why)=>({band,why});
  const n=s.n, ratio=(x)=>x/Math.max(1,n);
  if(kind==='grammar'){
-  if(n<12)return out(null,'Cần thêm lời nói/transcript để quan sát phạm vi và độ chính xác ngữ pháp.');
+  if(!n)return {...out(null,'Đã có thể phân tích audio; kiểm tra ngữ pháp cần nhận dạng từ và câu. Không cần nhập transcript thủ công.'),status:'Cần nhận dạng lời nói'};if(n<12)return {...out(null,'Đã nhận dạng một đoạn ngắn; cần thêm bằng chứng để ước tính phạm vi ngữ pháp.'),status:'Đã nhận dạng · chưa quy band'};
   const features=clarkGrammarEvidence(text,s),errors=s.grammar.length;
   const band=errors>=2&&ratio(errors)>.07?'<6':errors>0?(features.length>=3&&ratio(errors)<.035?'7':'6'):features.length>=4&&n>=45?'8':features.length>=2&&n>=24?'7':features.length>=1?'6':null;
   return out(band,'Dấu hiệu cấu trúc: '+(features.join(', ')||'chưa đủ rõ')+'. '+errors+' mẫu lỗi được bộ quy tắc phát hiện. Chưa kiểm tra được toàn bộ lỗi, cách dùng thì và nghĩa câu.');
  }
  if(kind==='fluency'){
-  if(n<12||!a||a.spoken<3)return out(null,'Cần bản ghi đủ tiếng nói và transcript để đánh giá cả độ trôi chảy lẫn liên kết ý.');
-  const long=a.pauses.filter(p=>p.length>=.8),pauseShare=long.reduce((v,p)=>v+p.length,0)/Math.max(1,a.span),interrupt=ratio(s.filled+s.repeat.length),links=s.matches.length;
-  const band=null; // Do not convert linker counts, answer length or pause duration directly into IELTS band.
-  return out(band,'Khoảng nghỉ dài: '+long.length+'; dấu hiệu liên kết khác nhau: '+links+'; từ đệm/lặp: '+(s.filled+s.repeat.length)+'. Không quy band từ số lượng từ nối, độ dài hoặc khoảng nghỉ; cần kiểm tra độ đúng trọng tâm, quan hệ logic và lý do ngập ngừng rồi đối chiếu rubric.');
+  if(!a&&!n)return {...out(null,'Chưa có audio hoặc lời nói nhận dạng.'),status:'Chưa có dữ liệu'};
+  const long=a?a.pauses.filter(p=>p.length>=.8):[];
+  const why=(a?'Đã phân tích nhịp nói, khoảng nghỉ và thời lượng. '+long.length+' khoảng nghỉ dài. ':'Chưa có audio để đo nhịp nói. ')+(n?'Đã nhận dạng lời nói để xem dấu hiệu liên kết. Chưa quy band chỉ từ số từ nối hay tốc độ.':'Chưa nhận dạng lời nói; phần mạch lạc và liên kết ý chưa thể kết luận.');
+  return {...out(null,why),status:a?(n?'Đã phân tích · chưa quy band':'Đã phân tích audio'):'Đã đọc lời nói'};
  }
  return out(null,'Đối chiếu Pronunciation Assessment Framework; không suy band từ ASR confidence hoặc biên độ cao độ.');
 }
 function appendClarkBand(card,kind,text,s,a,segments){
  const result=clarkEstimate(kind,text,s,a,segments),block=el('div','clark-band'),top=el('div','row band-heading');
- top.append(el('strong','','Band luyện tập'),el('span','band-badge',result.band?'Band '+result.band:'Chưa đủ dữ liệu'));
+ top.append(el('strong','','Band luyện tập'),el('span','band-badge',result.band?'Band '+result.band:(result.status||'Đã phân tích · chưa quy band')));
  block.append(top,el('p','small',result.band?'Ước tính từ tín hiệu (độ tin cậy thấp). '+result.why:result.why));
  const guide=el('details','band-rubric'), summary=el('summary','','Đối chiếu IELTS Band Descriptors & Mat Clark'), list=el('div','rubric-list');
  guide.append(summary);
