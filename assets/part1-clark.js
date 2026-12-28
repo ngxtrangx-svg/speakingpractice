@@ -48,26 +48,28 @@ function clarkEstimate(kind,text,s,a){
   if(!usable||a.coverage<.20)return out(null,'Âm thanh quá ngắn hoặc không đủ cao độ ổn định để ước tính nhịp và ngữ điệu.');
   const pitch=a.frames.filter(f=>f.p!=null&&!f.silent).map(f=>f.p).sort((x,y)=>x-y);
   const spread=pitch[Math.floor((pitch.length-1)*.9)]-pitch[Math.floor((pitch.length-1)*.1)];
+  if(pitch.length<8||!Number.isFinite(spread))return out(null,'Không có đủ đoạn cao độ đáng tin cậy.');
   const band=spread<2&&pauseShare>.25?'<6':spread<3||pauseShare>.28?'6':'7';
-  return out(band,'Chỉ báo nhịp và ngữ điệu: '+(spread>=3?'có biến thiên cao độ':'cao độ tương đối hẹp')+', '+longs.length+' khoảng nghỉ dài. Không đo được độ chính xác âm vị hay trọng âm theo nghĩa; đây KHÔNG phải band Pronunciation đầy đủ.');
+  return out(band,'Chỉ báo nhịp và ngữ điệu: '+(spread>=3?'có biến thiên cao độ':'cao độ tương đối hẹp')+', '+longs.length+' khoảng nghỉ dài. Chưa đo độ chính xác âm vị, trọng âm theo nghĩa hoặc độ dễ hiểu. Đây chỉ là mức nhịp và ngữ điệu, không phải band Pronunciation đầy đủ.');
  }
  if(kind==='fluency'){
   if(!usable)return out(null,'Cần bản ghi đủ tiếng nói để đo độ trôi chảy.');
   const breaks=rate(s.filled+s.repeat.length), wpm=n?60*n/Math.max(1,a.span):null;
   const band=pauseShare>.36||breaks>.16?'<6':pauseShare>.18||breaks>.08||(wpm!==null&&wpm<65)?'6':'7';
-  return out(band,'Chỉ báo độ trôi chảy: '+Math.round(pauseShare*100)+'% thời gian nằm trong khoảng nghỉ dài'+(n?', '+s.filled+' từ đệm, '+s.repeat.length+' lần lặp liền kề':'')+'. '+(n?'Chưa kiểm chứng được mạch lạc và ý nghĩa liên kết bằng quy tắc.':'Chưa có lời nói nhận dạng để đánh giá mạch lạc.'));
+  return out(band,'Chỉ báo độ trôi chảy: '+Math.round(pauseShare*100)+'% thời gian nằm trong khoảng nghỉ dài'+(n?', '+s.filled+' từ đệm, '+s.repeat.length+' lần lặp liền kề':'')+'. '+(n?'Bộ quy tắc chưa kiểm chứng được mạch lạc và ý nghĩa liên kết.':'Chưa có lời nói nhận dạng để đánh giá mạch lạc.'));
  }
  if(!n)return out(null,'Chưa nhận dạng được lời nói để kiểm tra ngữ pháp.');
  const features=clarkGrammarEvidence(text,s), errors=s.grammar.length;
+ if(n<5)return out(null,'Câu trả lời nhận dạng quá ngắn để ước tính phạm vi ngữ pháp.');
  const band=errors>=2&&rate(errors)>.07?'<6':errors?'6':features.length>=2?'7':'6';
  return out(band,'Chỉ báo phạm vi: '+(features.join(', ')||'chưa thấy cấu trúc đa dạng')+'; '+errors+' mẫu lỗi có thể kiểm tra. Không phát hiện lỗi không có nghĩa là không có lỗi; quy tắc không đủ để xác nhận band 8.');
 }
 function appendClarkBand(card,kind,text,s,a,segments,ai){
  const auto=ai?.[kind], local=clarkEstimate(kind,text,s,a), use=auto&&CLARK_BANDS.includes(auto.band);
- const result=auto?{band:use?auto.band:null,why:auto.summary||'AI không có đủ bằng chứng để quy band.'}:{band:null,why:local.why};
+ const result=auto&&use?{band:auto.band,why:auto.summary||'AI ước tính kết quả.'}:local;
  const block=el('div','clark-band'),top=el('div','row band-heading');
- const partial=!auto&&(kind==='pronunciation'||kind==='fluency');
- top.append(el('strong','',auto?'Band luyện tập · AI':partial?'Mức chỉ báo một phần':'Band luyện tập · quy tắc'),el('span','band-badge',result.band?'Band '+result.band:'Chưa thể quy band'));
+ const partial=!use&&(kind==='pronunciation'||kind==='fluency');
+ top.append(el('strong','',use?'Band luyện tập · AI':partial?'Band chỉ báo · chưa đầy đủ':'Band sơ bộ · quy tắc'),el('span','band-badge',result.band?(use?'Band ':'≈ Band ')+result.band:'Chưa đủ bằng chứng'));
  block.append(top,el('p','small',(use?'AI ước tính từ bản ghi và lời nói, chưa được hiệu chuẩn IELTS. ':result.band?'Ước tính độ tin cậy thấp, không phải điểm thi. ':'')+result.why));
  if(auto&&Array.isArray(auto.issues)&&auto.issues.length){
   block.append(el('h4','','Chỗ cần cải thiện'));
@@ -200,9 +202,9 @@ function appendClarkVocab(root,topic,text,ai){
  // Conservative cleanup of disfluencies only; the model may supply a more complete rewrite.
  revised=revised.replace(/\b(um|uh|erm|hmm)\b[, ]*/gi,'').replace(/\b(\w+)\s+\1\b/gi,'$1').replace(/\s+/g,' ').trim();
  revised=revised.replace(/\b(did|didn't)\s+(went|bought|had|saw|took|made|lost|got)\b/gi,(_,aux,v)=>aux+' '+({went:'go',bought:'buy',had:'have',saw:'see',took:'take',made:'make',lost:'lose',got:'get'}[v.toLowerCase()]));
- if(ai?.revised&&typeof ai.revised==='string'&&ai.revised.trim())revised=ai.revised.trim();
+ if(ai?.revised&&typeof ai.revised==='string'&&ai.revised.trim())revised=ai.revised.trim();else revised=p1PolishSample(revised);
  if(!revised)revised=text;
- const sample=el('section','result vocab-upgrade');sample.append(el('h3','','Câu trả lời cải tiến · Shadowing'),el('p','small',ai?.revised?'Mẫu AI dựa trên nội dung bạn nói. Kiểm tra lại nếu AI hiểu sai ý.':'Mẫu sửa giới hạn dựa trên từ vựng khớp ngữ cảnh, một số lỗi ngữ pháp và từ đệm; chưa phải bản viết lại ngữ nghĩa bằng AI.'));
+ const sample=el('section','result vocab-upgrade');sample.append(el('h3','','Câu trả lời cải tiến · Shadowing'),el('p','small',ai?.revised?'Mẫu AI dựa trên nội dung bạn nói. Kiểm tra lại nếu AI hiểu sai ý.':'Mẫu sửa tự động bằng quy tắc: giữ ý gốc, bỏ từ đệm, sửa các lỗi phổ biến và áp dụng từ vựng đúng ngữ cảnh. Không phải bản viết lại ngữ nghĩa bằng AI.'));
  const original=el('details','guide');original.append(el('summary','','Transcript từ bản ghi'),el('p','vocab-revised',text));sample.append(original,el('p','vocab-revised',revised));
  const actions=el('div','row');actions.append(btn('▶ Nghe toàn bộ',()=>speak(revised)),btn('▶ Nghe chậm',()=>speak(revised,.75)));sample.append(actions,el('p','small','Giọng đọc en-GB của trình duyệt.'));
  appendShadowGuide(sample,revised,ai);
@@ -262,5 +264,42 @@ function appendShadowGuide(root,revised,ai){
   for(const g of groups){const row=el('div','shadow-group');row.append(el('strong','',g.marked||g.text),el('p','small',g.intonation||''));if(g.ipa)row.append(el('p','small','IPA: '+g.ipa));if(g.connected)row.append(el('p','small','Connected speech: '+g.connected));row.append(btn('▶ Nghe cụm',()=>speak(g.text)));root.append(row);}return;
  }
  root.append(el('p','small','Gợi ý luyện theo câu (chưa có AI phân tích chi tiết).'));
- for(const chunk of revised.match(/[^.!?]+[.!?]*/g)||[revised]){if(!chunk.trim())continue;const row=el('div','shadow-group');row.append(el('strong','',chunk.trim()));const cs=connected(tokens(chunk));if(cs.length)row.append(el('p','small','Connected speech tham khảo: '+cs.slice(0,4).join(' · ')));row.append(btn('▶ Nghe câu',()=>speak(chunk.trim())));root.append(row);}
+ for(const chunk of revised.match(/[^.!?]+[.!?]*/g)||[revised]){
+  if(!chunk.trim())continue;
+  const row=el('div','shadow-group'),phrase=chunk.trim();
+  const groups=phrase.split(/(?<=[,;:])\s+|\s+(?=(?:because|although|whereas|but|which|so that)\b)/i).filter(Boolean);
+  const weakWords=new Set('i you he she it we they a an the to of for and or but at in on with is am are was were do does did can could will would should have has had my your his her their our that this these those as if because so'.split(' '));
+  const marked=groups.map((group,i)=>{
+   const words=[...group.matchAll(/[a-z]+(?:'[a-z]+)?/gi)];const focus=words.filter(w=>!weakWords.has(w[0].toLowerCase())).at(-1);
+   const v=focus?group.slice(0,focus.index)+focus[0].toUpperCase()+group.slice(focus.index+focus[0].length):group;
+   return v+(i<groups.length-1?' →':/\?$/.test(phrase)?' ↗/↘':' ↘');
+  }).join(' / ');
+  row.append(el('strong','',marked),el('p','small','Gợi ý đọc: dấu / là ranh giới cụm ý; chữ hoa là một vị trí nhấn có thể dùng. Chọn ngữ điệu theo nghĩa và tránh nhấn đều từng từ.'));
+  const cs=connected(tokens(phrase));if(cs.length)row.append(el('p','small','Connected speech tham khảo: '+cs.slice(0,4).join(' · ')));
+  row.append(btn('▶ Nghe câu',()=>speak(phrase)));root.append(row);
+ }
+}
+
+function p1PolishSample(text){
+ let s=text.trim();
+ // Only repair high-confidence local patterns; never invent facts, reasons or opinions.
+ const rules=[
+ [/\bI (?:is|are)\b/gi,'I am'],
+ [/\bI has\b/gi,'I have'],
+ [/\b(we|they|you) is\b/gi,'$1 are'],
+ [/\b(we|they|you) has\b/gi,'$1 have'],
+ [/\b(I|we|they|you) (?:am|is|are) agree\b/gi,'$1 agree'],
+ [/\b(I|we|they|you) (?:am|is|are) like\b/gi,'$1 like'],
+ [/\b(very|too) more\b/gi,'much more'],
+ [/\bmuch (friends|books|things|shoes|people|vegetables)\b/gi,'many $1'],
+ [/\b(can|could|would|should|might|will)\s+(went|bought|was|were|has|had)\b/gi,(_,m,v)=>m+' '+({went:'go',bought:'buy',was:'be',were:'be',has:'have',had:'have'}[v.toLowerCase()])],
+ [/\b(can|could|would|should|might|will) to (go|do|use|buy|see|meet|eat|travel|write|learn|work|play)\b/gi,'$1 $2'],
+ [/\b(enjoy|enjoys|enjoyed) to (go|play|read|watch|travel|walk|eat|collect|write|work|meet|listen)\b/gi,(_,v,w)=>v+' '+(({write:'writing',travel:'travelling',go:'going'}[w.toLowerCase()]||w+'ing'))],
+ [/\bi\b/g,'I'],
+ [/\s+([,.!?])/g,'$1']
+ ];
+ for(const [re,rep] of rules)s=s.replace(re,rep);
+ s=s.replace(/(^|[.!?]\s+)([a-z])/g,(_,p,ch)=>p+ch.toUpperCase());
+ if(s&&!/[.!?]$/.test(s))s+='.';
+ return s;
 }
