@@ -20,7 +20,7 @@ function showGuide(){
  root.append(ol,el('p','frame-note','Ngữ pháp: '+g.grammar),el('p','frame-note','Tham khảo Mat Clark '+g.source+' · Vận dụng linh hoạt, không cần dùng mọi bước.'));
  q('questionType').textContent=g.label;q('questionText').textContent=question()[0];showReferenceVocab(ti);
 }
-async function select(t,i){if(busy)return;persistText();speechSynthesisSafeCancel();ti=t;qi=i;activeKey=key();const epoch=++loadEpoch;renderEpoch++;rawRecognition=practiceHistory[activeKey]?.segments||[];recognitionStatus='';renderTopics();renderQuestions();showGuide();q('transcript').value=practiceHistory[activeKey]?.text||'';q('results').replaceChildren();setBlob(null);q('status').textContent='Sẵn sàng';setLocked(false);const b=await dbOp('readonly',activeKey);if(epoch===loadEpoch&&!busy){setBlob(b);q('status').textContent=b?'Có bản ghi đã lưu':'Sẵn sàng';setLocked(false);if(b&&!p1CloudConfig())await analyze()}}
+async function select(t,i){if(busy)return;persistText();speechSynthesisSafeCancel();ti=t;qi=i;activeKey=key();const epoch=++loadEpoch;renderEpoch++;rawRecognition=practiceHistory[activeKey]?.segments||[];recognitionStatus='';renderTopics();renderQuestions();showGuide();q('transcript').value=practiceHistory[activeKey]?.text||'';q('results').replaceChildren();setBlob(null);q('status').textContent='Sẵn sàng';setLocked(false);const b=await dbOp('readonly',activeKey);if(epoch===loadEpoch&&!busy){setBlob(b);q('status').textContent=b?'Có bản ghi đã lưu':'Sẵn sàng';setLocked(false);if(b)await analyze()}}
 function speechSynthesisSafeCancel(){try{window.speechSynthesis?.cancel()}catch{}}
 function speak(text,rate=.9){if(!window.speechSynthesis){q('status').textContent='Trình duyệt không hỗ trợ giọng đọc.';return}finishWord();q('recorded').pause();speechSynthesisSafeCancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=rate;const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');if(v)u.voice=v;speechSynthesis.speak(u)}
 function startRecognition(enabled){recognitionStatus=enabled?'Đang nhận dạng tự động':'Chỉ ghi âm';recognitionDone=Promise.resolve();if(!enabled)return;
@@ -78,21 +78,18 @@ const weak={a:'/ə/',an:'/ən/',the:'/ðə/ hoặc /ði/',to:'/tə/',of:'/əv/',
 function connected(ws){const found=[];for(let i=0;i<ws.length;i++){const w=ws[i],n=ws[i+1];if(weak[w])found.push(w+' → '+weak[w]+' khi không nhấn.');const p=IPA[w]?.replaceAll('/',''),r=IPA[n]?.replaceAll('/','').replace(/^[ˈˌ]/,'');if(p&&r){const c=p.at(-1),v=r[0];if(/[bdɡptkfvszmnlŋθðʃʒ]/.test(c)&&/[iɪeæɑɒɔʊuʌɜə]/.test(v))found.push(w+' + '+n+': /'+c+'/ + /'+v+'/ → ['+c+'‿'+v+'] (nối C–V, không thêm nguyên âm).')}}return [...new Set(found)].slice(0,12)}
 async function analyze(){
  if(busy||!blob)return;
- const tag=++renderEpoch,t=meta(),typ=question()[1],guide=GUIDES[typ],topic=ti,questionText=question()[0];let text=q('transcript').value.trim(),s=analyseText(text,t,typ),ai=null,a=null,cloudError='';
+ const tag=++renderEpoch,t=meta(),typ=question()[1],guide=GUIDES[typ],topic=ti,questionText=question()[0];let text=q('transcript').value.trim(),s=analyseText(text,t,typ),ai=null,a=null;
  q('results').replaceChildren();setLocked(true);q('status').textContent='Đang phân tích bản ghi…';
  try{
   const b=await decoded();const features=ShadowEngine.features(b.getChannelData(0),b.sampleRate);a=audioStats(features,b.duration);
-  if(p1CloudConfig()){try{q('status').textContent='Azure đang nhận dạng và đánh giá phát âm; GPT đang phân tích câu trả lời…';ai=await p1CloudAssess(b,questionText,topic,guide,a);}catch(e){cloudError=e.message;}}
-  else {try{ai=await p1AssessAudio(b,text,questionText,topic,a,guide);}catch(e){console.warn(e);}}
+  try{ai=await p1AssessAudio(b,text,questionText,topic,a,guide);}catch(e){console.warn(e);}
   if(tag!==renderEpoch)return;
   if(ai?.transcript?.trim()){text=ai.transcript.trim();q('transcript').value=text;s=analyseText(text,t,typ);persistText();}
-  if(cloudError)q('results').append(el('p','notice','Không kết nối được Azure/GPT: '+cloudError+' Bản ghi vẫn được lưu. Hãy kiểm tra cấu hình và thử lại.'));
-  if(!text&&!ai){q('results').append(el('p','notice','Bản ghi đã được lưu nhưng dịch vụ chưa nhận dạng được lời nói. Kết nối Azure/GPT hoặc bật AI âm thanh để nhận dạng trực tiếp bản ghi; không cần nhập transcript.'));q('status').textContent='Chưa nhận dạng được lời nói';return;}
-  q('results').append(el('p','small',ai?.provider==='azure-gpt'?'Azure Speech + GPT · Band luyện tập ước tính, không phải điểm IELTS chính thức.':ai?'AI trên thiết bị · Band luyện tập ước tính.':'Chế độ dự phòng: chỉ nhận dạng và bộ quy tắc. Không đủ để chấm phát âm hoặc band một cách đáng tin cậy.'));
+  if(!text&&!ai){q('results').append(el('p','notice','Bản ghi đã được lưu nhưng dịch vụ chưa nhận dạng được lời nói. Bật AI âm thanh để nhận dạng trực tiếp bản ghi; không cần nhập transcript.'));q('status').textContent='Chưa nhận dạng được lời nói';return;}
+  q('results').append(el('p','small',ai?'AI trên thiết bị · Band luyện tập ước tính.':'Chế độ dự phòng: chỉ nhận dạng và bộ quy tắc. Không đủ để chấm phát âm hoặc band một cách đáng tin cậy.'));
   const tr=card('Transcript tự động');tr.append(el('p','vocab-revised',text));
   const p=card('Pronunciation & intonation');appendClarkBand(p,'pronunciation',text,s,a,rawRecognition,ai);
-  if(ai?.provider==='azure-gpt')appendAzureWordErrors(p,ai);
-  else if(!ai)bullet(p,['Chưa có dữ liệu căn từng âm với từ thực tế. Bật dịch vụ Azure/GPT để nhận phản hồi theo từng từ.']);
+  if(!ai)bullet(p,['Chưa có dữ liệu căn từng âm với từ thực tế; chưa thể kết luận lỗi phát âm cụ thể.']);
   const f=card('Fluency and Coherence');appendClarkBand(f,'fluency',text,s,a,rawRecognition,ai);
   if(!ai)bullet(f,[...s.criteria,...(s.repeat.length?['Từ lặp: '+[...new Set(s.repeat)].join(', ')]:[])]);
   const g=card('Grammatical Range and Accuracy');appendClarkBand(g,'grammar',text,s,a,rawRecognition,ai);
@@ -103,4 +100,4 @@ async function analyze(){
  finally{setLocked(false);}
 }
 q('oldTab').onclick=()=>{q('oldTab').setAttribute('aria-selected','true');q('newTab').setAttribute('aria-selected','false');q('oldPane').hidden=false;q('newPane').hidden=true};q('newTab').onclick=()=>{q('oldTab').setAttribute('aria-selected','false');q('newTab').setAttribute('aria-selected','true');q('oldPane').hidden=true;q('newPane').hidden=false;q('recorded').pause();finishWord();speechSynthesisSafeCancel()};
-q('record').onclick=()=>startRecording(!p1CloudConfig());q('stop').onclick=stopRecording;q('clear').onclick=clearRecording;q('analyse').onclick=analyze;q('questionSpeak').onclick=()=>speak(question()[0]);q('topicSearch').oninput=renderTopics;q('prev').onclick=()=>select(ti,qi-1);q('next').onclick=()=>select(ti,qi+1);q('recorded').onplay=()=>{finishWord();speechSynthesisSafeCancel()};q('enableAI').onclick=async()=>{await p1EnableAI();if(blob&&!busy)await analyze()};p1CheckAI();p1InitCloud();window.addEventListener('pagehide',()=>{persistText();stream?.getTracks().forEach(t=>t.stop());try{recognition?.abort()}catch{}});select(0,0);
+q('record').onclick=()=>startRecording(true);q('stop').onclick=stopRecording;q('clear').onclick=clearRecording;q('analyse').onclick=analyze;q('questionSpeak').onclick=()=>speak(question()[0]);q('topicSearch').oninput=renderTopics;q('prev').onclick=()=>select(ti,qi-1);q('next').onclick=()=>select(ti,qi+1);q('recorded').onplay=()=>{finishWord();speechSynthesisSafeCancel()};q('enableAI').onclick=async()=>{await p1EnableAI();if(blob&&!busy)await analyze()};p1CheckAI();window.addEventListener('pagehide',()=>{persistText();stream?.getTracks().forEach(t=>t.stop());try{recognition?.abort()}catch{}});select(0,0);
