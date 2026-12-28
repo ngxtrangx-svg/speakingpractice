@@ -53,3 +53,109 @@ const GUIDES={
  likefreq:{label:"Liking + frequency",source:"§1.3, §1.6 · tr. 33–44",steps:["Nêu mức độ thích","Nêu tần suất cụ thể","Thêm lý do hoặc hoàn cảnh"],patterns:["I'm quite keen on…","I usually… once or twice a…"],grammar:"enjoy + V-ing, frequency expressions, because.",focus:"Trả lời cả hai vế của câu hỏi."}
 };
 if(typeof module!=='undefined')module.exports={TOPICS,GUIDES};
+
+/* Cấu trúc diễn giải từ Mat Clark, §1.2–1.8. Các dạng bổ sung là cách vận dụng, không phải mục riêng trong sách. */
+const ANSWER_FRAMES = {
+ description:[
+  ["Mở đầu & dẫn ý 1","Well, the first thing I'd mention is that… / What stands out is that…"],
+  ["Đặc điểm 1 + chi tiết","[Đặc điểm]. In fact, … / …, which means…"],
+  ["Chuyển sang đặc điểm 2","Another thing worth mentioning is that… / On top of that, …"],
+  ["Phát triển ý 2","… because… / For instance, …"]
+ ],
+ like:[
+  ["Nêu sở thích chung","Generally speaking, I'm quite keen on… / I'd say I'm rather fond of…"],
+  ["Cụ thể hoá sở thích","In particular, I'm really into… / To be more specific, I enjoy…"],
+  ["Giải thích lý do","That's mainly because… / What appeals to me is…"],
+  ["Thêm sở thích khác (nếu phù hợp)","I'm also quite interested in…, especially… / As well as that, … because…"]
+ ],
+ dislike:[
+  ["Nêu điều không thích","I'm not particularly keen on… / I'm not a big fan of…"],
+  ["Cụ thể hoá điều không thích","More specifically, I can't stand… / What bothers me most is…"],
+  ["Nêu nguyên nhân","That's partly because… / I find it rather… when…"],
+  ["Bổ sung điều khác (nếu phù hợp)","I'm also not too fond of… / Another thing I find frustrating is… because…"]
+ ],
+ types:[
+  ["Mở đầu: phạm vi đa dạng","There are quite a few different types of… / There's a wide variety of…"],
+  ["Loại 1 + đặc điểm","The most common is probably… / One reason it's so common is that…"],
+  ["Loại 2 + đặc điểm","Another type worth mentioning is… / What makes it different is…"],
+  ["Bổ sung hoặc kết ý (tuỳ chọn)","You can also find… / These tend to be less common than…"]
+ ],
+ wh:[
+  ["Mở đầu: tuỳ hoàn cảnh (nếu có)","It really depends on the situation. / Usually, I…"],
+  ["Tình huống A + trả lời","If I'm…, I'll usually… / When I…, I tend to…"],
+  ["Chi tiết hoặc lý do","That's because… / For instance, …"],
+  ["Đối chiếu tình huống B","Whereas if I'm…, I'll… / On the other hand, when…, I…"]
+ ],
+ freq:[
+  ["Nêu tần suất / điều kiện","It depends on… / On average, I… once or twice a…"],
+  ["Tình huống A + tần suất","If I'm…, I'll usually… / On weekdays, I tend to…"],
+  ["Giải thích","That's mainly because… / It gives me a chance to…"],
+  ["Tình huống B đối lập","Whereas at weekends, I… / If I'm busy, I rarely…"]
+ ],
+ yesno:[
+  ["Trả lời theo mức độ","Generally, yes. / Not really. / To some extent, I'd say…"],
+  ["Phát triển câu trả lời","That's especially true when… / The main reason is that…"],
+  ["Mặt khác hoặc ngoại lệ (nếu hợp lý)","That said, … / However, there are times when…"],
+  ["Chốt quan điểm (tuỳ chọn)","So overall, I'd say… / On balance, …"]
+ ],
+ would:[
+  ["Nêu mong muốn hoặc lựa chọn","I'd probably consider…-ing. / I wouldn't be particularly interested in…"],
+  ["Điều kiện giả định","If I had the chance, I'd… / If I were in that situation, I would…"],
+  ["Lý do hoặc hệ quả","That would allow me to… / I could… because…"],
+  ["Bổ sung hệ quả (tuỳ chọn)","I might also be able to… / Another advantage would be…"]
+ ],
+ conditions:[
+  ["Mở đầu: tuỳ tình huống","I think it depends on the circumstances. / There are a couple of situations…"],
+  ["Tình huống A + phản ứng","If…, I'll… / If I were…, I'd probably…"],
+  ["Giải thích","That's because… / In that case, …"],
+  ["Đối chiếu tình huống B","Whereas if…, I'd… / On the other hand, when…, I…"]
+ ],
+ past:[
+  ["Trả lời / đặt mốc quá khứ","When I was younger, … / I remember… quite clearly."],
+  ["Kể chi tiết cụ thể","Back then, I used to… / The first time I…, I…"],
+  ["Phát triển lý do hoặc kết quả","That was mainly because… / What happened was…"],
+  ["Nhận xét / cảm xúc (tuỳ chọn)","Looking back, I'd say… / What I remember most is…"]
+ ],
+ experience:[
+  ["Xác nhận trải nghiệm","Yes, I have. / I've never actually…"],
+  ["Nêu lần cụ thể hoặc lý do chưa có","The last time was when… / I haven't had the chance because…"],
+  ["Chi tiết hoặc kết quả","I remember that… / In the end, …"],
+  ["Nhận xét (tuỳ chọn)","Since then, I've… / I'd probably… if I had the chance."]
+ ],
+ prefer:[
+  ["Nêu lựa chọn","I'd rather… / Generally, I tend to prefer… to…"],
+  ["Lý do ưu tiên","What I like about it is… / It's mainly because…"],
+  ["So sánh hai lựa chọn","Compared with…, it's… / Whereas the other option…"],
+  ["Ngoại lệ (tuỳ chọn)","That said, if…, I might… instead."]
+ ],
+ compare:[
+  ["Nêu điểm khác biệt chính","There's quite a difference. / One major change is that…"],
+  ["Mô tả trước đây","In the past, I used to… / When I was younger, …"],
+  ["Đối chiếu hiện tại","Whereas now, I tend to… / These days, I'm more likely to…"],
+  ["Giải thích sự thay đổi","That's mainly because… / As a result, …"]
+ ],
+ reason:[
+  ["Nêu nguyên nhân chính","The main reason is that… / I think it's largely because…"],
+  ["Phát triển nguyên nhân","What makes this important is… / This means that…"],
+  ["Ví dụ hoặc trường hợp đối lập","For instance, … / Whereas in other circumstances…"],
+  ["Kết luận (tuỳ chọn)","So that's why… / On the whole, …"]
+ ],
+ opinion:[
+  ["Nêu quan điểm / mức độ","I'd say it's fairly important. / To some extent, I think…"],
+  ["Phát triển lý do","That's particularly true when… / The main reason is that…"],
+  ["Ví dụ hoặc mặt khác","For example, … / That said, …"],
+  ["Chốt quan điểm (tuỳ chọn)","So on the whole, I think…"]
+ ],
+ future:[
+  ["Nêu phản ứng dự kiến","I'll probably… / My first instinct would be to…"],
+  ["Điều kiện cụ thể","If that happens, I'll… / If I find…, I'll…"],
+  ["Lý do / mục đích","That way, … / I'd do that because…"],
+  ["Phương án khác (tuỳ chọn)","If that doesn't work, I might… / Otherwise, I'll…"]
+ ],
+ likefreq:[
+  ["Nêu mức độ yêu thích","I'm quite keen on… / I'm not particularly fond of…"],
+  ["Cụ thể hoá sở thích + lý do","In particular, I enjoy… because…"],
+  ["Nêu tần suất","I usually… once or twice a… / It depends on…"],
+  ["Đối chiếu hoàn cảnh (tuỳ chọn)","If I'm…, I tend to… / Whereas when I'm busy, …"]
+ ]
+};
