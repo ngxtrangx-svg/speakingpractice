@@ -1,0 +1,16 @@
+{
+  "name": "speaking-practice-assessment",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.7.0",
+    "microsoft-cognitiveservices-speech-sdk": "^1.44.0"
+  }
+}
