@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pronunciation in Use · Speaking Practice</title>
+<link rel="stylesheet" href="./assets/hub.css?v=4">
+<style>
+.pron-page{max-width:1100px}.pron-page .hero{padding:15px 0 12px}.pron-page .hero p{margin:8px 0}.sound-layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}.sound-sidebar{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.sound-group+ .sound-group{margin-top:20px}.sound-group h2{font-size:14px;color:#42624d;margin:0 0 10px}.sound-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sound-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;gap:3px;padding:6px 2px;background:white;border:1px solid #dce5db;border-radius:7px;color:#263c35;min-width:0}.sound-btn .ipa{font-family:"Segoe UI",Arial,sans-serif;font-size:18px;font-weight:600}.sound-btn small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.sound-btn:hover{border-color:#96ba9e;background:#f7faf6}.sound-btn[aria-pressed=true]{background:#eaf4eb;border-color:#76aa83;color:#1e6740}.sound-panel{padding:20px;min-height:320px}.sound-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.sound-heading h2{font-size:28px;margin:0;font-weight:700}.sound-heading h2 small{font-size:16px;font-weight:450;color:#66786c;margin-left:10px}.sound-source{margin:6px 0 16px}.sound-figure{margin:0;border:1px solid #e7e7e2;border-radius:9px;overflow:hidden;background:white}.sound-figure img{display:block;width:100%;height:auto}.sound-figure figcaption{font-size:12px;color:#69766e;padding:9px 12px;border-top:1px solid #eee}.sound-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}.sound-controls .small{white-space:nowrap}.source-note{line-height:1.55;margin-top:18px}.source-note a{color:#216542;text-decoration:underline}.sound-status{font-size:13px;color:#69766e;padding:15px}.sound-zoom{display:none}.sound-zoom.visible{display:inline-flex}.sound-panel[aria-busy=true] .sound-figure{opacity:.45}
+@media(max-width:760px){.sound-layout{grid-template-columns:1fr}.sound-sidebar{padding:12px}.sound-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.sound-group+ .sound-group{margin-top:13px}.sound-panel{padding:13px;min-height:0}.sound-heading h2{font-size:25px}.sound-btn{min-height:48px}.sound-btn .ipa{font-size:16px}.sound-btn small{font-size:10px}.sound-figure{overflow:auto}.sound-figure img{min-width:600px}.sound-figure figcaption{min-width:600px}}
+@media(max-width:360px){.sound-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="head-inner"><a class="brand" href="./index.html">Speaking Practice</a><nav class="nav" aria-label="Kỹ năng"><a href="./index.html">Trang chủ</a><a href="./listening.html">Listening</a><a href="./speaking-part-1.html">Speaking Part 1</a><a href="./speaking-part-2.html">Speaking Part 2</a><a href="./pronunciation-in-use.html" aria-current="page">Pronunciation in Use</a></nav></div></header>
+<main class="wrap pron-page">
+<div class="hero"><h1>Pronunciation in Use</h1><p>Section A · Hướng dẫn tạo âm Anh–Anh. Chọn một âm để xem khẩu hình, vị trí lưỡi, môi và luồng hơi.</p></div>
+<div class="sound-layout">
+<aside class="sound-sidebar" aria-label="Danh sách âm" id="soundList"><p class="muted">Đang tải danh sách âm…</p></aside>
+<section class="panel sound-panel" id="soundPanel" aria-busy="true">
+<div class="sound-heading"><h2 id="soundTitle">Chọn âm</h2><a class="btn subtle sound-zoom" id="zoom" target="_blank" rel="noopener">Mở hình lớn</a></div>
+<p class="muted sound-source" id="soundSource"></p>
+<div id="soundStatus" class="sound-status" role="status">Đang tải hướng dẫn…</div>
+<figure class="sound-figure" id="figure" hidden><img id="soundImage" alt=""><figcaption>How to make the sound · Hình trích từ sách.</figcaption></figure>
+<div class="sound-controls"><button class="btn" id="prev" disabled>← Âm trước</button><span class="small" id="position"></span><button class="btn" id="next" disabled>Âm tiếp →</button></div>
+</section>
+</div>
+<p class="muted source-note">Nguồn: Jonathan Marks, <em>English Pronunciation in Use Elementary</em>, Cambridge University Press · Section A, Units 2–23. Chỉ trích khối hướng dẫn tạo âm và hình minh họa; không bao gồm nội dung bài tập hoặc audio của sách.</p>
+</main>
+<script>
+const base='./assets/pronunciation-in-use/';
+const el=id=>document.getElementById(id);
+let sounds=[],active=-1,requestId=0,imageURL=null;
+const packCache=new Map();
+function getPack(name){
+ if(!packCache.has(name))packCache.set(name,fetch(base+name).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).catch(e=>{packCache.delete(name);throw e}));
+ return packCache.get(name);
+}
+function buildList(){
+ const list=el('soundList');list.replaceChildren();
+ for(const group of [...new Set(sounds.map(s=>s.group))]){
+  const section=document.createElement('section');section.className='sound-group';
+  const heading=document.createElement('h2');heading.textContent=group+' ('+sounds.filter(s=>s.group===group).length+')';section.append(heading);
+  const grid=document.createElement('div');grid.className='sound-grid';
+  sounds.forEach((s,i)=>{if(s.group!==group)return;const b=document.createElement('button');b.className='sound-btn';b.type='button';b.dataset.index=i;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Âm '+s.sound+', ví dụ '+s.example);const ipa=document.createElement('span');ipa.className='ipa';ipa.textContent='/'+s.sound+'/';const ex=document.createElement('small');ex.textContent=s.example;b.append(ipa,ex);b.onclick=()=>select(i);grid.append(b)});
+  section.append(grid);list.append(section);
+ }
+}
+async function select(i){
+ if(i<0||i>=sounds.length)return;
+ const id=++requestId,s=sounds[i];active=i;
+ document.querySelectorAll('.sound-btn').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.index)===i)));
+ el('soundTitle').replaceChildren(document.createTextNode('/'+s.sound+'/'));const ex=document.createElement('small');ex.textContent=s.example;el('soundTitle').append(ex);
+ el('soundSource').textContent=s.group+' · Unit '+s.unit+' · Trang '+s.page;
+ el('position').textContent=(i+1)+' / '+sounds.length;el('prev').disabled=i===0;el('next').disabled=i===sounds.length-1;
+ el('soundPanel').setAttribute('aria-busy','true');el('figure').hidden=true;el('zoom').classList.remove('visible');el('zoom').removeAttribute('href');el('soundStatus').hidden=false;el('soundStatus').textContent='Đang tải hình hướng dẫn…';
+ try{
+  const pack=await getPack(s.pack);if(id!==requestId)return;
+  if(s.offset+s.length>pack.byteLength)throw Error('Invalid image range');
+  const url=URL.createObjectURL(new Blob([pack.slice(s.offset,s.offset+s.length)],{type:'image/webp'}));
+  const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}
+  if(id!==requestId){URL.revokeObjectURL(url);return}
+  if(imageURL)URL.revokeObjectURL(imageURL);imageURL=url;
+  el('soundImage').src=url;el('soundImage').alt='Hướng dẫn và hình khẩu hình cho âm /'+s.sound+'/';el('zoom').href=url;el('zoom').classList.add('visible');el('figure').hidden=false;el('soundStatus').hidden=true;
+ }catch(e){if(id===requestId)el('soundStatus').textContent='Không tải được hình. Hãy chọn lại âm để thử lại.'}
+ finally{if(id===requestId)el('soundPanel').setAttribute('aria-busy','false')}
+}
+el('prev').onclick=()=>select(active-1);el('next').onclick=()=>select(active+1);
+fetch(base+'manifest.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{sounds=data;buildList();select(0)}).catch(()=>{el('soundList').textContent='Không tải được danh sách âm.';el('soundStatus').textContent='Hãy tải lại trang.';el('soundPanel').setAttribute('aria-busy','false')});
+</script>
+</body>
+</html>
