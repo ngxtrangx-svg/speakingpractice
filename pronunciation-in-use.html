@@ -9,7 +9,8 @@
 .pron-page{max-width:1100px}.pron-page .hero{padding:15px 0 12px}.pron-page .hero p{margin:8px 0}.sound-layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}.sound-sidebar{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}.sound-group+ .sound-group{margin-top:20px}.sound-group h2{font-size:14px;color:#42624d;margin:0 0 10px}.sound-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sound-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;gap:3px;padding:6px 2px;background:white;border:1px solid #dce5db;border-radius:7px;color:#263c35;min-width:0}.sound-btn .ipa{font-family:"Segoe UI",Arial,sans-serif;font-size:18px;font-weight:600}.sound-btn small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}.sound-btn:hover{border-color:#96ba9e;background:#f7faf6}.sound-btn[aria-pressed=true]{background:#eaf4eb;border-color:#76aa83;color:#1e6740}.sound-panel{padding:20px;min-height:320px}.sound-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.sound-heading h2{font-size:28px;margin:0;font-weight:700}.sound-heading h2 small{font-size:16px;font-weight:450;color:#66786c;margin-left:10px}.sound-source{margin:6px 0 16px}.sound-figure{margin:0;border:1px solid #e7e7e2;border-radius:9px;overflow:hidden;background:white}.sound-figure img{display:block;width:100%;height:auto}.sound-figure figcaption{font-size:12px;color:#69766e;padding:9px 12px;border-top:1px solid #eee}.sound-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}.sound-controls .small{white-space:nowrap}.source-note{line-height:1.55;margin-top:18px}.source-note a{color:#216542;text-decoration:underline}.sound-status{font-size:13px;color:#69766e;padding:15px}.sound-zoom{display:none}.sound-zoom.visible{display:inline-flex}.sound-panel[aria-busy=true] .sound-figure{opacity:.45}
 @media(max-width:760px){.sound-layout{grid-template-columns:1fr}.sound-sidebar{padding:12px}.sound-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.sound-group+ .sound-group{margin-top:13px}.sound-panel{padding:13px;min-height:0}.sound-heading h2{font-size:25px}.sound-btn{min-height:48px}.sound-btn .ipa{font-size:16px}.sound-btn small{font-size:10px}.sound-figure{overflow:auto}.sound-figure img{min-width:600px}.sound-figure figcaption{min-width:600px}}
 @media(max-width:360px){.sound-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
- .spelling-section{margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}.spelling-heading{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}.spelling-heading h3{font-size:19px;margin:0}.spelling-figure{margin-top:12px}.spelling-audio{margin-top:12px;padding:12px;background:#f5f9f5;border:1px solid #dce8df;border-radius:9px}.spelling-audio p{margin:0 0 9px}.spelling-player{margin-top:12px;width:100%;aspect-ratio:16/9;border:0;border-radius:7px;background:#202020;display:block}.spelling-audio .row{gap:7px}
+ .spelling-section{margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}.spelling-heading{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}.spelling-heading h3{font-size:19px;margin:0}.spelling-figure{margin-top:12px}.spelling-sheet{display:grid;grid-template-columns:76px minmax(0,1fr);min-width:676px;align-items:stretch;position:relative}.spelling-sheet.wide-gutter{grid-template-columns:148px minmax(0,1fr);min-width:748px}.track-gutter{position:relative;background:#f6faf6;border-right:1px solid #dce8df}.track-play{position:absolute;left:4px;width:68px;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:4px;padding:5px 3px;min-height:27px;background:white;color:#26603d;border:1px solid #b8d0bf;border-radius:6px;font:600 12px system-ui;white-space:nowrap;cursor:pointer}.track-play:hover,.track-play:focus-visible{border-color:#33814e;background:#e8f3e9}.track-play[aria-pressed=true]{background:#216542;color:white;border-color:#216542}.track-play:disabled{opacity:.65;cursor:wait}.track-status{font-size:12px;color:#69766e;margin:8px 0 0;min-height:1em}.spelling-sheet img{min-width:0}.spelling-figure{overflow:auto}
+@media(max-width:760px){.spelling-sheet{min-width:676px}.spelling-sheet img{min-width:0}.spelling-figure figcaption{min-width:676px}}
 </style>
 </head>
 <body>
@@ -26,40 +27,68 @@
 <section class="spelling-section" aria-labelledby="spellingHeading">
 <div class="spelling-heading"><h3 id="spellingHeading">Sound and spelling</h3><a class="btn subtle sound-zoom" id="spellingZoom" target="_blank" rel="noopener">Mở hình lớn</a></div>
 <div id="spellingStatus" class="sound-status" role="status">Đang tải…</div>
-<figure class="sound-figure spelling-figure" id="spellingFigure" hidden><img id="spellingImage" alt=""><figcaption>Sound and spelling · Sách gốc, gồm mã track và các ví dụ.</figcaption></figure>
-<div class="spelling-audio" id="spellingAudio" hidden><p><strong id="audioTitle">Audio gốc</strong></p><p class="small">Video chứa audio của cả unit. Dựa vào mã track trong hình để chọn đoạn Sound and spelling.</p><div class="row"><button class="btn primary" type="button" id="showAudio">▶ Nghe audio</button><a class="btn" id="openAudio" target="_blank" rel="noopener">Mở trên YouTube ↗</a></div><div id="audioHost" hidden></div></div>
+<figure class="sound-figure spelling-figure" id="spellingFigure" hidden><div class="spelling-sheet"><div class="track-gutter" id="trackGutter" aria-label="Audio theo mã track"></div><img id="spellingImage" alt=""></div><figcaption>Sound and spelling · Bấm ▶ cạnh mã track để nghe đúng phần tương ứng.</figcaption></figure>
+<p class="track-status" id="trackStatus" role="status" aria-live="polite"></p>
 </section>
 <div class="sound-controls"><button class="btn" id="prev" disabled>← Âm trước</button><span class="small" id="position"></span><button class="btn" id="next" disabled>Âm tiếp →</button></div>
 </section>
 </div>
-<p class="muted source-note">Nguồn: Jonathan Marks, <em>English Pronunciation in Use Elementary</em>, Cambridge University Press · Section A, Units 2–23. Hướng dẫn tạo âm, Sound and spelling và ví dụ trích từ sách. Audio phát qua playlist YouTube do người học cung cấp.</p>
+<p class="muted source-note">Nguồn: Jonathan Marks, <em>English Pronunciation in Use Elementary</em>, Cambridge University Press · Section A, Units 2–23. Hướng dẫn tạo âm, Sound and spelling và ví dụ trích từ sách. Audio gốc từ CD do người học cung cấp, tách theo mã track trong sách.</p>
 </main>
 <script>
 const base='./assets/pronunciation-in-use/';
 const el=id=>document.getElementById(id);
-let sounds=[],active=-1,requestId=0,imageURL=null,spellingURL=null,currentVideo=null;
+let sounds=[],active=-1,requestId=0,imageURL=null,spellingURL=null;
 let spellingData=null;
 function getSpelling(){
  if(!spellingData)spellingData=fetch(base+'spelling-manifest.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).catch(e=>{spellingData=null;throw e});
  return spellingData;
 }
-function closeAudio(){el('audioHost').replaceChildren();el('audioHost').hidden=true;el('showAudio').textContent='▶ Nghe audio'}
-el('showAudio').onclick=()=>{
- if(!el('audioHost').hidden){closeAudio();return}
- if(!currentVideo)return;
- const frame=document.createElement('iframe');frame.className='spelling-player';frame.title='Audio gốc từ YouTube';frame.src='https://www.youtube-nocookie.com/embed/'+currentVideo+'?autoplay=1&rel=0';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';el('audioHost').append(frame);el('audioHost').hidden=false;el('showAudio').textContent='Ẩn trình phát';
-};
-async function selectSpelling(s,id){
- closeAudio();currentVideo=null;el('spellingAudio').hidden=true;el('spellingStatus').hidden=false;el('spellingStatus').textContent='Đang tải Sound and spelling…';el('spellingFigure').hidden=true;el('spellingZoom').classList.remove('visible');el('spellingZoom').removeAttribute('href');
+let trackData=null;
+function getTracks(){
+ if(!trackData)trackData=fetch(base+'track-manifest.json').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).catch(e=>{trackData=null;throw e});
+ return trackData;
+}
+const player=new Audio();let playToken=0,playingButton=null,audioURL=null;
+function stopAudio(){
+ ++playToken;player.pause();player.removeAttribute('src');player.load();
+ if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}
+ if(playingButton){playingButton.setAttribute('aria-pressed','false');playingButton.querySelector('.play-icon').textContent='▶';playingButton.disabled=false}
+ playingButton=null;el('trackStatus').textContent='';
+}
+player.addEventListener('ended',stopAudio);
+player.addEventListener('error',()=>{if(playingButton){stopAudio();el('trackStatus').textContent='Không phát được audio. Bấm lại để thử.'}});
+async function playTrack(t,button){
+ if(playingButton===button){stopAudio();return}
+ stopAudio();const token=playToken;playingButton=button;
+ button.setAttribute('aria-pressed','true');button.querySelector('.play-icon').textContent='■';el('trackStatus').textContent='Đang tải '+t.code+'…';
  try{
-  const row=(await getSpelling())[s.id];if(id!==requestId)return;if(!row)throw Error('Missing spelling');
-  currentVideo=row.video;el('audioTitle').textContent='Audio gốc · Unit '+s.unit;el('openAudio').href='https://www.youtube.com/watch?v='+row.video+'&list=PLZ44c0WXiNvTzDOmejVa9ee5c_DkT73cI';el('spellingAudio').hidden=false;
+  const a=t.audio,p=await getPack(a.pack);
+  if(token!==playToken)return;
+  if(a.offset+a.length>p.byteLength)throw Error('Invalid audio range');
+  audioURL=URL.createObjectURL(new Blob([p.slice(a.offset,a.offset+a.length)],{type:'audio/mpeg'}));
+  player.src=audioURL;await player.play();
+  if(token===playToken)el('trackStatus').textContent='Đang nghe '+t.code;
+ }catch(e){if(token===playToken){stopAudio();el('trackStatus').textContent='Không phát được '+t.code+'. Bấm lại để thử.'}}
+}
+function buildTrackButtons(tracks){
+ const gutter=el('trackGutter');gutter.replaceChildren();const wide=tracks.some((t,i)=>i>0&&t.y-tracks[i-1].y<.12);gutter.parentElement.classList.toggle('wide-gutter',wide);let column=0,last=-1;
+ for(const t of tracks){
+  const b=document.createElement('button');b.className='track-play';b.type='button';b.style.top=(t.y*100)+'%';if(wide&&t.y-last<.13)column=1-column;else column=0;b.style.left=(4+72*column)+'px';last=t.y;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Nghe track '+t.code);
+  const icon=document.createElement('span');icon.className='play-icon';icon.setAttribute('aria-hidden','true');icon.textContent='▶';
+  b.append(icon,document.createTextNode(t.code));b.onclick=()=>playTrack(t,b);gutter.append(b);
+ }
+}
+async function selectSpelling(s,id){
+ stopAudio();el('trackGutter').replaceChildren();el('spellingStatus').hidden=false;el('spellingStatus').textContent='Đang tải Sound and spelling…';el('spellingFigure').hidden=true;el('spellingZoom').classList.remove('visible');el('spellingZoom').removeAttribute('href');
+ try{
+  const [spelling,tracks]=await Promise.all([getSpelling(),getTracks()]);const row=spelling[s.id];if(id!==requestId)return;if(!row||!tracks[s.id])throw Error('Missing spelling');
   const pack=await getPack(row.pack);if(id!==requestId)return;
   if(row.offset+row.length>pack.byteLength)throw Error('Invalid range');
   const url=URL.createObjectURL(new Blob([pack.slice(row.offset,row.offset+row.length)],{type:'image/webp'}));
   const img=new Image();img.src=url;try{await img.decode()}catch(e){URL.revokeObjectURL(url);throw e}
   if(id!==requestId){URL.revokeObjectURL(url);return}
-  if(spellingURL)URL.revokeObjectURL(spellingURL);spellingURL=url;el('spellingImage').src=url;el('spellingImage').alt='Sound and spelling cho âm /'+s.sound+'/';el('spellingZoom').href=url;el('spellingZoom').classList.add('visible');el('spellingFigure').hidden=false;el('spellingStatus').hidden=true;
+  if(spellingURL)URL.revokeObjectURL(spellingURL);spellingURL=url;el('spellingImage').src=url;el('spellingImage').alt='Sound and spelling cho âm /'+s.sound+'/';el('spellingZoom').href=url;el('spellingZoom').classList.add('visible');buildTrackButtons(tracks[s.id]);el('spellingFigure').hidden=false;el('spellingStatus').hidden=true;
  }catch(e){if(id===requestId)el('spellingStatus').textContent='Không tải được phần Sound and spelling. Hãy chọn lại âm.'}
 }
 const packCache=new Map();
