@@ -22,11 +22,11 @@ function showGuide(){
 }
 async function select(t,i){if(busy)return;persistText();speechSynthesisSafeCancel();ti=t;qi=i;activeKey=key();const epoch=++loadEpoch;renderEpoch++;rawRecognition=practiceHistory[activeKey]?.segments||[];recognitionStatus='';renderTopics();renderQuestions();showGuide();q('transcript').value=practiceHistory[activeKey]?.text||'';q('results').replaceChildren();setBlob(null);q('status').textContent='Sẵn sàng';setLocked(false);const b=await dbOp('readonly',activeKey);if(epoch===loadEpoch&&!busy){setBlob(b);q('status').textContent=b?'Có bản ghi đã lưu':'Sẵn sàng';setLocked(false);if(b)await analyze()}}
 function speechSynthesisSafeCancel(){try{window.speechSynthesis?.cancel()}catch{}}
-function speak(text,rate=.9,callbacks={}){if(!window.speechSynthesis){q('status').textContent='Trình duyệt không hỗ trợ giọng đọc.';return}finishWord();q('recorded').pause();speechSynthesisSafeCancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=rate;const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()==='en-gb');if(v)u.voice=v;u.onstart=callbacks.start||null;u.onboundary=callbacks.boundary||null;u.onend=callbacks.end||null;u.onerror=callbacks.end||null;speechSynthesis.speak(u)}
+function speak(text,rate=.9,callbacks={}){if(!window.speechSynthesis){q('status').textContent='Trình duyệt không hỗ trợ giọng đọc.';return}finishWord();q('recorded').pause();speechSynthesisSafeCancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=rate;const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-')==='en-gb');const v=voices.sort((a,b)=>Number(/natural|enhanced|premium|neural/i.test(b.name))-Number(/natural|enhanced|premium|neural/i.test(a.name))||a.name.localeCompare(b.name))[0];if(v)u.voice=v;u.onstart=callbacks.start||null;u.onboundary=callbacks.boundary||null;u.onend=callbacks.end||null;u.onerror=callbacks.end||null;speechSynthesis.speak(u)}
 function startRecognition(enabled){recognitionStatus=enabled?'Đang nhận dạng tự động':'Chỉ ghi âm';recognitionDone=Promise.resolve();if(!enabled)return;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){recognitionStatus='Trình duyệt không hỗ trợ nhận dạng lời nói';return}
- try{const current=new SR(),recognitionKey=activeKey;recognition=current;current.lang='en-GB';current.continuous=true;current.interimResults=true;current.maxAlternatives=1;let finish;recognitionDone=new Promise(r=>finish=r);
- current.onresult=e=>{if(activeKey!==recognitionKey||recognition!==current)return;const pieces=[],segments=[];for(let i=0;i<e.results.length;i++){const r=e.results[i],str=r[0].transcript.trim();pieces.push(str);if(r.isFinal)segments.push({text:str,confidence:Number.isFinite(r[0].confidence)?r[0].confidence:null,at:(performance.now()-started)/1000})}rawRecognition=segments;q('transcript').value=pieces.join(' ').trim();};
+ try{const current=new SR(),recognitionKey=activeKey;recognition=current;current.lang='en-GB';current.continuous=true;current.interimResults=true;current.maxAlternatives=5;let finish;recognitionDone=new Promise(r=>finish=r);
+ current.onresult=e=>{if(activeKey!==recognitionKey||recognition!==current)return;const pieces=[],segments=[];for(let i=0;i<e.results.length;i++){const r=e.results[i],str=r[0].transcript.trim();pieces.push(str);if(r.isFinal)segments.push({text:str,confidence:Number.isFinite(r[0].confidence)?r[0].confidence:null,at:(performance.now()-started)/1000,alternatives:Array.from(r).slice(0,5).map(x=>({text:x.transcript.trim(),confidence:Number.isFinite(x.confidence)?x.confidence:null}))})}rawRecognition=segments;q('transcript').value=pieces.join(' ').trim();};
  current.onerror=e=>{recognitionStatus='Không nhận dạng được lời nói ('+e.error+')';finish()};
  current.onend=()=>{if(recognition===current){recognition=null;if(q('transcript').value.trim())recognitionStatus='Đã nhận dạng lời nói';else if(recognitionStatus==='Đang nhận dạng tự động')recognitionStatus='Không nhận dạng được lời nói'}finish()};
  try{current.start()}catch(e){recognition=null;recognitionStatus='Không khởi động được nhận dạng';finish()}
@@ -82,25 +82,48 @@ async function analyze(){
  q('results').replaceChildren();setLocked(true);q('status').textContent='Đang phân tích bản ghi…';
  try{
   const b=await decoded();const features=ShadowEngine.features(b.getChannelData(0),b.sampleRate);a=audioStats(features,b.duration);
-  try{ai=await p1AssessAudio(b,text,questionText,topic,a,guide);}catch(e){console.warn(e);}
+  const rawText=text;
+  let second='';
+  // Independent recording recognition is useful even when the first transcript looks plausible.
+  // Only use the second result as evidence; never silently overwrite a differing transcript.
+  const hasAudioAI=await p1AudioModelAvailable();
+  if(!hasAudioAI&&b.duration>=1.5&&a.spoken>=.7){
+   try{second=await p1TranscribeRecording(b);asrNote=second?'Đã đối chiếu bản ghi với nhận dạng Whisper trên thiết bị.':'';}catch(e){asrNote='Không chạy được nhận dạng thứ hai: '+e.message;}
+  }
+  try{ai=await p1AssessAudio(b,rawText,questionText,topic,a,guide,{segments:rawRecognition,second,typ});}catch(e){console.warn(e);}
+  if(hasAudioAI&&!ai&&a.spoken>=.7&&b.duration>=1.5){
+   try{second=await p1TranscribeRecording(b);asrNote=second?'AI âm thanh chưa chạy được; đã thử nhận dạng Whisper.':'';}catch(e){asrNote='Nhận dạng độc lập chưa thành công. '+e.message;}
+   try{ai=await p1AssessAudio(b,rawText,questionText,topic,a,guide,{segments:rawRecognition,second,typ,textOnly:true});}catch(e){console.warn(e);}
+  }
   if(tag!==renderEpoch)return;
-  if(ai?.transcript?.trim()){text=ai.transcript.trim();q('transcript').value=text;s=analyseText(text,t,typ);persistText();}
-  if(!ai&&(!text||(tokens(text).length<3&&a.spoken>5))&&b.duration>=2&&(a.spoken>=1.5||b.getChannelData(0).some(x=>Math.abs(x)>.015))){try{const recovered=await p1TranscribeRecording(b);if(recovered&&tokens(recovered).length>=tokens(text).length){text=recovered;q('transcript').value=text;s=analyseText(text,t,typ);persistText();asrNote='Transcript nhận dạng lại từ bản ghi trên thiết bị.';}}catch(e){asrNote='Nhận dạng lại bản ghi chưa thành công. '+e.message;}}
+  const resolved=p1ResolveEvidence(rawText,second,ai,rawRecognition);
+  text=resolved.intended;s=analyseText(text,t,typ);
+  // Store verbatim recognition only; contextual text remains distinct and is never reused as acoustic evidence.
+  if(!rawText&&second){q('transcript').value=second;persistText();}
   if(tag!==renderEpoch)return;
   if(!text&&!ai)q('results').append(el('p','notice','Bản ghi đã lưu, nhưng chưa nhận dạng được lời nói. Vẫn phân tích các chỉ báo âm thanh có thể đo; thử Phân tích câu trả lời để nhận dạng lại. Không cần nhập transcript.'));
   if(asrNote)q('results').append(el('p','small',asrNote));
-  q('results').append(el('p','small',ai?'AI trên thiết bị · Band luyện tập ước tính.':'Chế độ luyện tập: band sơ bộ từ chỉ báo âm thanh và bộ quy tắc, không phải band IELTS đã hiệu chuẩn.'));
-  if(text){const tr=card('Transcript tự động');tr.append(el('p','vocab-revised',text));}
+  q('results').append(el('p','small',ai?.audioEvidence?'AI âm thanh trên thiết bị · Band luyện tập ước tính.':ai?'AI ngữ cảnh văn bản · không chẩn đoán âm vị từ transcript.':'Chế độ dự phòng: chỉ báo âm thanh và bộ quy tắc, không phải band IELTS đã hiệu chuẩn.'));
+  if(text||rawText){const tr=card('Transcript & ngữ cảnh');
+   tr.append(el('p','small','Nhận dạng ban đầu (có thể nghe nhầm)'),el('p','vocab-revised',rawText||'—'));
+   if(ai?.transcript?.trim()&&clean(ai.transcript)!==clean(rawText)&&clean(ai.transcript)!==clean(second))tr.append(el('p','small','AI đối chiếu lời nói'),el('p','vocab-revised',ai.transcript));
+   if(second&&clean(second)!==clean(rawText))tr.append(el('p','small','Nhận dạng độc lập'),el('p','vocab-revised',second));
+   tr.append(el('p','small','Ý định câu nói được suy ra'),el('p','vocab-revised',text||'Chưa xác định được'));
+   if(resolved.uncertain)tr.append(el('p','notice','Có chỗ chưa chắc chắn về ý định; không tự kết luận lỗi phát âm từ khác biệt transcript.'));
+   p1RenderContextCorrections(tr,ai);
+  }
   const p=card('Pronunciation & intonation');appendClarkBand(p,'pronunciation',text,s,a,rawRecognition,ai);
-  if(!ai){const tips=['Chưa có dữ liệu căn từng âm với từ thực tế; chưa thể kết luận lỗi phát âm cụ thể.'];if(a.coverage>=.20&&a.pitchRange!=null&&a.pitchRange<4)tips.push('Cao độ khá ít biến thiên: thử làm nổi bật từ chứa thông tin chính thay vì nhấn đều từng từ.');if(a.pauses.some(x=>x.length>=1.2))tips.push('Có những khoảng ngừng đủ dài làm gián đoạn nhịp; thử ngắt ở ranh giới ý thay vì giữa các từ.');bullet(p,tips);}
-  const f=card('Fluency and Coherence');appendClarkBand(f,'fluency',text,s,a,rawRecognition,ai);
-  if(!ai)bullet(f,[...s.criteria,...(s.repeat.length?['Từ lặp: '+[...new Set(s.repeat)].join(', ')]:[])]);
-  const g=card('Grammatical Range and Accuracy');appendClarkBand(g,'grammar',text,s,a,rawRecognition,ai);
-  if(!ai)bullet(g,[...s.grammar,guide.grammar]);
-  if(text)appendClarkVocab(q('results'),topic,text,ai);else {const sample=card('Câu trả lời cải tiến · Shadowing');sample.append(el('p','small','Chưa tạo được câu trả lời từ chính nội dung bạn nói vì chưa nhận dạng được từ. Bấm Phân tích câu trả lời để thử lại bản ghi.'));}
+  if(!ai?.audioEvidence){const tips=['Chưa có dữ liệu căn từng âm với từ thực tế; chưa thể kết luận lỗi phát âm cụ thể.'];if(a.coverage>=.20&&a.pitchRange!=null&&a.pitchRange<4)tips.push('Cao độ khá ít biến thiên: thử làm nổi bật từ chứa thông tin chính thay vì nhấn đều từng từ.');if(a.pauses.some(x=>x.length>=1.2))tips.push('Có những khoảng ngừng đủ dài làm gián đoạn nhịp; thử ngắt ở ranh giới ý thay vì giữa các từ.');bullet(p,tips);}
+  const languageEvidence=resolved.uncertain?{...(ai||{}),uncertain:true}:ai;
+  const f=card('Fluency and Coherence');appendClarkBand(f,'fluency',text,s,a,rawRecognition,languageEvidence);
+  if(!ai&&!resolved.uncertain)bullet(f,[...s.criteria,...(s.repeat.length?['Từ lặp: '+[...new Set(s.repeat)].join(', ')]:[])]);
+  const g=card('Grammatical Range and Accuracy');appendClarkBand(g,'grammar',text,s,a,rawRecognition,languageEvidence);
+  if(!ai&&!resolved.uncertain)bullet(g,[...s.grammar,guide.grammar]);
+  if(text)appendClarkVocab(q('results'),topic,text,ai,resolved);else {const sample=card('Câu trả lời cải tiến · Shadowing');sample.append(el('p','small','Chưa tạo được câu trả lời từ chính nội dung bạn nói vì chưa nhận dạng được từ. Bấm Phân tích câu trả lời để thử lại bản ghi.'));}
   q('status').textContent=text?'Đã phân tích câu trả lời':'Đã phân tích audio · chưa có transcript';
  }catch(e){q('results').append(el('p','notice','Không phân tích được bản ghi. '+e.message));q('status').textContent='Không phân tích được';}
  finally{setLocked(false);}
 }
 q('oldTab').onclick=()=>{q('oldTab').setAttribute('aria-selected','true');q('newTab').setAttribute('aria-selected','false');q('oldPane').hidden=false;q('newPane').hidden=true};q('newTab').onclick=()=>{q('oldTab').setAttribute('aria-selected','false');q('newTab').setAttribute('aria-selected','true');q('oldPane').hidden=true;q('newPane').hidden=false;q('recorded').pause();finishWord();speechSynthesisSafeCancel()};
 q('record').onclick=()=>startRecording(true);q('stop').onclick=stopRecording;q('clear').onclick=clearRecording;q('analyse').onclick=analyze;q('questionSpeak').onclick=()=>speak(question()[0]);q('topicSearch').oninput=renderTopics;q('prev').onclick=()=>select(ti,qi-1);q('next').onclick=()=>select(ti,qi+1);q('recorded').onplay=()=>{finishWord();speechSynthesisSafeCancel()};q('enableAI').onclick=async()=>{await p1EnableAI();if(blob&&!busy)await analyze()};p1CheckAI();window.addEventListener('pagehide',()=>{persistText();stream?.getTracks().forEach(t=>t.stop());try{recognition?.abort()}catch{}});select(0,0);
+

@@ -44,29 +44,61 @@ const ShadowEngine=(()=>{
   return {frames:out,start:out[0].t,end:out.at(-1).t+hop/sr*stride,voiced:out.filter(f=>f.p!=null).length};
  }
  const distance=(a,b)=>a.silent&&b.silent?.25:Math.sqrt(mean(a.z.map((v,i)=>(v-b.z[i])**2)))+(a.silent!==b.silent?.7:0);
+ // Anchor at the beginning, but leave the reference endpoint OPEN.
+ // Unlike global DTW, an unfinished recording never has to reach the last reference frame.
  function align(ref,rec){
   const a=ref.frames,b=rec.frames,n=a.length,m=b.length,W=m+1;
-  const dp=new Float32Array((n+1)*(m+1));dp.fill(Infinity);dp[0]=0;const path=new Uint8Array(dp.length);
-  for(let i=1;i<=n;i++)for(let j=Math.max(1,Math.floor((i/n-.34)*m));j<=Math.min(m,Math.ceil((i/n+.34)*m));j++){
-   const k=i*W+j,cost=distance(a[i-1],b[j-1]),d=dp[k-W-1],u=dp[k-W]+.3,l=dp[k-1]+.3;
-   if(d<=u&&d<=l){dp[k]=cost+d;path[k]=1}else if(u<=l){dp[k]=cost+u;path[k]=2}else{dp[k]=cost+l;path[k]=3}
+  const rStep=(ref.end-ref.start)/n,cStep=(rec.end-rec.start)/m;
+  const dp=new Float32Array((n+1)*(m+1));dp.fill(Infinity);dp[0]=0;
+  const path=new Uint8Array(dp.length),steps=new Uint16Array(dp.length);
+  // Bound local tempo ratio rather than using relative positions in the full sentence.
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+   if(i*rStep>2.6*j*cStep+.20||j*cStep>2.6*i*rStep+.20)continue;
+   const k=i*W+j,cost=distance(a[i-1],b[j-1]),d=dp[k-W-1],u=dp[k-W]+.45,l=dp[k-1]+.45;
+   let prev;if(d<=u&&d<=l){prev=k-W-1;path[k]=1;dp[k]=cost+d;}else if(u<=l){prev=k-W;path[k]=2;dp[k]=cost+u;}else{prev=k-1;path[k]=3;dp[k]=cost+l;}
+   steps[k]=steps[prev]+1;
   }
-  if(!Number.isFinite(dp[n*W+m]))throw Error('Không căn được hai đoạn audio.');
-  const map=Array.from({length:n},()=>[]);let i=n,j=m;
+  const candidates=[];
+  for(let i=1;i<=n;i++){
+   const k=i*W+m,ratio=i*rStep/Math.max(.05,m*cStep);
+   if(!Number.isFinite(dp[k])||ratio<.43||ratio>2.3||a[i-1].silent)continue;
+   candidates.push({i,score:dp[k]/Math.max(1,steps[k])+.15*Math.abs(Math.log(ratio))});
+  }
+  if(!candidates.length)throw Error('Chưa xác định được đoạn đã đọc. Hãy đọc từ đầu câu mẫu.');
+  const best=candidates.reduce((x,y)=>x.score<=y.score?x:y);
+  // If several endpoints are almost equally plausible, choose the earlier one.
+  const ending=candidates.find(c=>c.score<=best.score+.025)||best;
+  const end=ending.i,map=Array.from({length:end},()=>[]);let i=end,j=m;
   while(i&&j){map[i-1].push(j-1);let p=path[i*W+j];if(p===1){i--;j--}else if(p===2)i--;else if(p===3)j--;else break;}
-  const pairs=[];let last=0;
-  for(let k=0;k<n;k++){const js=map[k];let index=js.length?Math.round(mean(js)):last;index=clamp(index,0,m-1);last=index;pairs.push({ref:a[k],rec:b[index],index,dist:distance(a[k],b[index])});}
-  return pairs;
+  if(i||j)throw Error('Chưa căn được đoạn mở đầu với mẫu.');
+  const pairs=[];
+  for(let k=0;k<end;k++){const js=map[k];if(!js.length)continue;const index=clamp(Math.round(mean(js)),0,m-1);pairs.push({ref:a[k],rec:b[index],index,dist:distance(a[k],b[index])});}
+  const active=pairs.filter(p=>!p.ref.silent&&!p.rec.silent);
+  const unique=new Set(active.map(p=>p.index)).size;
+  const vocal=b.filter(f=>!f.silent).length;
+  if(active.length<6||unique<5||unique<.35*vocal||mean(active.map(p=>p.dist))>1.02||ending.score>1.30)throw Error('Chưa đủ bằng chứng âm học để xác định phần đã đọc; không chấm điểm.');
+  const cut=Math.min(ref.end,a[end-1].t+rStep);
+  return {pairs,cut};
  }
  function compare(ref,rec,times,words){
-  const pairs=align(ref,rec);
+  const {pairs,cut}=align(ref,rec);
+  const lastSpeech=ref.frames.filter(f=>!f.silent).at(-1)?.t??ref.end;
+  ref={...ref,frames:ref.frames.filter(f=>f.t<cut),end:cut};
+  ref.voiced=ref.frames.filter(f=>f.p!=null).length;
+  // Re-centre the reference on ONLY the compared prefix, not the whole sentence.
+  const rp=ref.frames.filter(f=>f.p!=null).map(f=>f.p),centre=med(rp);
+  ref={...ref,frames:ref.frames.map(f=>({...f,p:f.p==null?null:f.p-centre}))};
+  const byTime=new Map(ref.frames.map(f=>[f.t,f]));
+  pairs.forEach(p=>{p.ref=byTime.get(p.ref.t)||p.ref});
   const pitchPairs=pairs.filter(v=>v.ref.p!=null&&v.rec.p!=null),pitchCoverage=pitchPairs.length/Math.max(1,ref.voiced);
   const pitchErr=mean(pitchPairs.map(v=>Math.min(15,Math.abs(v.ref.p-v.rec.p))));
-  const pitchScore=pitchPairs.length>=5&&pitchCoverage>=.28?Math.round(clamp(100-8*pitchErr-20*(1-Math.min(1,pitchCoverage)),0,100)):null;
+  const pitchScore=new Set(pitchPairs.map(p=>p.index)).size>=5&&pitchCoverage>=.28?Math.round(clamp(100-8*pitchErr-20*(1-Math.min(1,pitchCoverage)),0,100)):null;
   const ratio=(rec.end-rec.start)/Math.max(.05,ref.end-ref.start),pace=Math.round(clamp(100-65*Math.abs(Math.log(ratio)),0,100));
   const metrics=times.map(([s,e],i)=>{
+   const coverage=Math.max(0,Math.min(1,(cut-s)/Math.max(.04,e-s)));
+   if(coverage<.82)return {i,available:false,refStart:s,refEnd:e,unspoken:coverage===0,partial:coverage>0};
    const ps=pairs.filter(v=>v.ref.t>=s&&v.ref.t<=e),speech=ps.filter(v=>!v.ref.silent&&!v.rec.silent);
-   if(!speech.length)return {i,available:false,refStart:s,refEnd:e};
+   if(speech.length<2||new Set(speech.map(p=>p.index)).size<2)return {i,available:false,refStart:s,refEnd:e};
    const recStart=Math.min(...ps.map(p=>p.rec.t)),recEnd=Math.min(rec.end,Math.max(...ps.map(p=>p.rec.t))+.04),rs=ps.map(p=>p.ref),cs=[...new Map(ps.map(p=>[p.index,p.rec])).values()];
    const rdb=quantile(rs.map(p=>p.energy),.75),cdb=quantile(cs.map(p=>p.energy),.75);
    const durRatio=(recEnd-recStart)/Math.max(.045,(e-s)*ratio);
@@ -78,8 +110,10 @@ const ShadowEngine=(()=>{
    return {i,available:true,refStart:s,refEnd:e,recStart,recEnd,emphasis,durRatio,match,pitchDelta,trend,sampleCount:speech.length};
   });
   const available=metrics.filter(x=>x.available&&x.sampleCount>=3),stress=available.length?Math.round(clamp(100-4.3*mean(available.map(x=>Math.abs(x.emphasis))),0,100)):null;
-  return {pairs,metrics,pitchScore,stress,pace,ratio,pitchCoverage,match:available.length?Math.round(mean(available.map(x=>x.match))):null,ref,rec};
+  const covered=metrics.filter(x=>x.available&&x.sampleCount>=3).length;
+  return {pairs,metrics,pitchScore,stress,pace,ratio,pitchCoverage,match:available.length?Math.round(mean(available.map(x=>x.match))):null,ref,rec,covered,total:times.length,cut,partial:cut<lastSpeech-.12};
  }
  return {features,compare};
 })();
 if(typeof module!=='undefined')module.exports=ShadowEngine;
+
