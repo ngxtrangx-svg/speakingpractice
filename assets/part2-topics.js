@@ -1,7 +1,7 @@
 'use strict';
 const p2 = id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const P2_SAMPLES={1:'speaking-part-2-sample.html',4:'speaking-part-2-local-famous-sample.html',6:'speaking-part-2-success-sample.html'};
+const P2_SAMPLES={1:'speaking-part-2-sample.html',4:'speaking-part-2-local-famous-sample.html',6:'speaking-part-2-success-sample.html',19:'speaking-part-2-natural-place-sample.html'};
 let data,all=[],active=1,activeTab='guide',expanded=new Set([3]),sampleObserver=null;
 const normalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 function splitVocabulary(text){
@@ -30,5 +30,6 @@ function render(){const entry=all.find(x=>x.t.id===active)||all.find(x=>x.t.id==
 function go(id,tab='guide'){const h='#topic-'+id+(tab==='sample'?'/sample':'');if(location.hash===h){active=id;activeTab=tab;render()}else location.hash=h;}
 function syncHash(){const m=location.hash.match(/^#topic-(\d+)(\/sample)?$/);active=m?Number(m[1]):1;activeTab=m?.[2]?'sample':'guide';if(!all.some(x=>x.t.id===active)){active=1;activeTab='guide'}render()}
 (async()=>{try{const r=await fetch('./assets/part2-topics.json?v=1');if(!r.ok)throw Error('Không tải được tài liệu');data=await r.json();all=data.categories.flatMap(c=>c.topics.map(t=>({c,t})));renderOverview();p2('p2Search').addEventListener('input',renderGroups);window.addEventListener('hashchange',syncHash);syncHash()}catch(e){console.error(e);p2('p2Status').textContent='Không tải được bộ đề. Hãy tải lại trang.'}})();
+
 
 
