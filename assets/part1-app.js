@@ -18,6 +18,7 @@ function showGuide(){
   const li=el('li');li.append(el('strong','step-name',label+': '),el('span','step-phrases',phrases));ol.append(li);
  }
  root.append(ol,el('p','frame-note','Ngữ pháp: '+g.grammar),el('p','frame-note','Tham khảo Mat Clark '+g.source+' · Vận dụng linh hoạt, không cần dùng mọi bước.'));
+ renderP1Openers(root,ti,qi,typ);
  q('questionType').textContent=g.label;q('questionText').textContent=question()[0];showReferenceVocab(ti);
 }
 async function select(t,i){if(busy)return;persistText();speechSynthesisSafeCancel();ti=t;qi=i;activeKey=key();const epoch=++loadEpoch;renderEpoch++;rawRecognition=practiceHistory[activeKey]?.segments||[];recognitionStatus='';renderTopics();renderQuestions();showGuide();q('transcript').value=practiceHistory[activeKey]?.text||'';q('actualTranscript').value=practiceHistory[activeKey]?.actualText??q('transcript').value;actualConfirmed=!!practiceHistory[activeKey]?.actualConfirmed;q('transcriptStatus').textContent=actualConfirmed?'Đã xác nhận transcript thực.':'';q('results').replaceChildren();setBlob(null);q('status').textContent='Sẵn sàng';setLocked(false);const b=await dbOp('readonly',activeKey);if(epoch===loadEpoch&&!busy){setBlob(b);q('status').textContent=b?'Có bản ghi đã lưu':'Sẵn sàng';setLocked(false);if(b)await analyze()}}
